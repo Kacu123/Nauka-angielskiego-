@@ -37,6 +37,7 @@
   #msg p{margin:4px;font-size:clamp(14px,3.6vw,18px);opacity:.92}
   #msg .btn{margin-top:14px;padding:14px 28px;min-height:44px;background:#ff4458;border-radius:99px;font-weight:800;font-size:18px;box-shadow:0 5px 0 #7a0f1e}
   #msg.hide{display:none}
+  body.clean #hud,body.clean #bar,body.clean #mute,body.clean #up,body.clean #toast,body.clean #banner,body.clean #danger{display:none}
   @media (max-width:520px){#lvl{top:calc(env(safe-area-inset-top) + 58px);font-size:12px;max-width:60vw}}
   @media (max-height:600px){#score{font-size:32px}#msg h1{margin-bottom:2px}#msg .btn{margin-top:8px;padding:10px 22px}#up{top:calc(env(safe-area-inset-top) + 56px)}}
 </style>
@@ -119,7 +120,7 @@ function layout(){
   if(quality === 'high'){ if(!composer) buildComposer(w, h, pixRatio); composer.setPixelRatio(pixRatio); composer.setSize(w, h); }
   cam.aspect = a; cam.updateProjectionMatrix();
   const hw = a < 1 ? 16 : 27;
-  camZ = Math.max(34, hw/(T*a)); halfH = camZ*T; camBase = halfH - 8;
+  camZ = Math.max(34, hw/(T*a))*(/zoom|jj-shot/.test(location.hash) ? .58 : 1); halfH = camZ*T; camBase = halfH - (/zoom|jj-shot/.test(location.hash) ? 1 : 8);
   scene.fog.near = camZ*.8; scene.fog.far = camZ + 360;
   fx.width = w; fx.height = h;
 }
@@ -445,18 +446,6 @@ const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({color:0xffff
 const sparks = Array.from({length:28}, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:0xffd060, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, fog:false})); s.visible = false; s.userData = {v:new THREE.Vector3(), life:0}; scene.add(s); return s; });
 function burst(p, n=14){ let c = 0; for(const s of sparks){ if(s.userData.life <= 0 && c < n){ c++; s.position.copy(p); s.userData.v.set(rnd(-9,9), rnd(-3,12), rnd(-3,3)); s.userData.life = rnd(.35,.7); s.visible = true; } } }
 function updSparks(dt){ for(const s of sparks){ const u = s.userData; if(u.life <= 0) continue; u.life -= dt; s.position.addScaledVector(u.v, dt); u.v.y -= 16*dt; const f = Math.max(0, u.life*2); s.scale.setScalar(.35 + f*.9); s.material.opacity = Math.min(1, f); if(u.life <= 0) s.visible = false; } }
-const STR = 36, strPos = new Float32Array(STR*6), strOff = Array.from({length:STR}, () => ({x:rnd(-60,60), y:rnd(-26,26), z:rnd(2,16)}));
-const strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new THREE.BufferAttribute(strPos,3).setUsage(THREE.DynamicDrawUsage));
-const strMat = new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:0, fog:false, depthWrite:false});
-const streaks = new THREE.LineSegments(strGeo, strMat); streaks.frustumCulled = false; scene.add(streaks);
-function updStreaks(speed, cx, cy){
-  strMat.opacity = clamp((speed - 22)/22, 0, .45);
-  if(strMat.opacity <= 0){ streaks.visible = false; return; } streaks.visible = true;
-  const len = speed*.35;
-  strOff.forEach((o,i) => { const x = cx - 62 + (((o.x - (cx - 62)) % 124) + 124) % 124, y = cy + o.y; strPos.set([x,y,o.z, x + len, y, o.z], i*6); });
-  strGeo.attributes.position.needsUpdate = true;
-}
-
 /* ---------------- audio ---------------- */
 let ac = null, muted = localStorage.getItem('ropeswing_mute') === '1';
 function audioInit(){ try{ if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume(); }catch(e){} }
@@ -693,7 +682,7 @@ function loop(){
   } else ropeMesh.visible = false;
   for(let i=TRAIL-1;i>0;i--) trailPts[i].copy(trailPts[i-1]); trailPts[0].copy(pos);
   trailGeo.setFromPoints(trailPts); trail.visible = state === 'play';
-  updSparks(dt); updStreaks(state === 'play' ? speed : 0, camX, camY);
+  updSparks(dt);
 
   const c = state === 'play' && !attached ? candidate() : null;
   ring.visible = !!c;
@@ -714,11 +703,12 @@ function loop(){
 }
 
 /* ---------------- boot ---------------- */
+if(/clean/.test(location.hash)) document.body.classList.add('clean');
 applyQuality(quality);
 reset(0); showTitle();
 const shot = +(location.hash.match(/jj-shot=(\d+)/) || [])[1];
 if(shot){  // screenshot mode used by the JuicyJuicy `capture` command
-  autoplay = true; msg.classList.add('hide'); reset((shot-1)*LVL_LEN + 30); state = 'play';
+  autoplay = true; msg.classList.add('hide'); reset(([0,1,3,4,5][shot-1] ?? shot-1)*LVL_LEN + 30); state = 'play';
   for(let i=0;i<60*1.5;i++){ auto(); step(1/60); airTime += 1/60; if(pos.y < -5){ pos.set(pos.x, 11, 0); vel.set(10,3,0); attached = null; } }
   maxX = Math.max(maxX, pos.x); snapCamera(); nextBg = camX - 120; clearScenery();
 }
