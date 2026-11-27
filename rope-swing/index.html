@@ -36,6 +36,13 @@
   #msg h1{font-size:clamp(34px,10vw,60px);margin:0 0 8px;color:#ff4458;text-shadow:0 4px 0 #7a0f1e}
   #msg p{margin:4px;font-size:clamp(14px,3.6vw,18px);opacity:.92}
   #msg .btn{margin-top:14px;padding:14px 28px;min-height:44px;background:#ff4458;border-radius:99px;font-weight:800;font-size:18px;box-shadow:0 5px 0 #7a0f1e}
+  #board{margin-top:10px;min-width:min(86vw,300px);font-size:15px;text-align:left;background:rgba(0,0,0,.35);border-radius:14px;padding:8px 14px}
+  #board:empty{display:none}
+  #board h2{margin:0 0 4px;font-size:13px;letter-spacing:1.5px;text-align:center;opacity:.85}
+  #board .r{display:flex;gap:10px;line-height:1.35}
+  #board .r b{width:2.2em;opacity:.8}#board .r span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #board .me{color:#ffd23f;font-weight:800}#board .note{margin-top:4px;font-size:12px;opacity:.75;text-align:center}
+  @media (max-height:600px){#board{font-size:12px;padding:5px 12px;margin-top:6px}#board .r:nth-of-type(n+4){display:none}}
   #msg.hide{display:none}
   body.clean #hud,body.clean #bar,body.clean #mute,body.clean #up,body.clean #toast,body.clean #banner,body.clean #danger{display:none}
   @media (max-width:520px){#lvl{top:calc(env(safe-area-inset-top) + 58px);font-size:12px;max-width:60vw}}
@@ -54,8 +61,129 @@
 <div id="up"><b>▲</b><span></span></div>
 <div id="banner"><div class="k"></div><div class="n"></div></div>
 <div id="toast"></div>
-<div id="msg"><h1>ROPE SWING</h1><p class="a"></p><p class="b"></p><div class="btn"></div><button id="qbtn"></button></div>
+<div id="msg"><h1>ROPE SWING</h1><p class="a"></p><p class="b"></p><div class="btn"></div><div id="board"></div><button id="qbtn"></button></div>
 
+<script>
+// JuicyJuicy highscores: https://juicyjuicy.games/docs/publish#highscores
+window.juicy = window.juicy || {};
+window.juicy.scores || (function (juicy) {
+  var KEY = "juicyjuicy:best";
+  var framed = window.parent !== window;
+  var onSite = false;
+  var next = 0;
+  var waiting = {};
+  window.addEventListener("message", function (event) {
+    var m = event.data;
+    if (event.source !== window.parent || !m || typeof m.id !== "string") return;
+    if (m.type !== "juicyjuicy:scored" && m.type !== "juicyjuicy:leaderboard") return;
+    var done = waiting[m.id];
+    if (!done) return;
+    delete waiting[m.id];
+    onSite = true;
+    done(m);
+  });
+  // The player's answer, or null when nothing answered (not on JuicyJuicy).
+  function ask(message) {
+    return new Promise(function (resolve) {
+      if (!framed) return resolve(null);
+      var id = "scores-" + ++next;
+      var timer = setTimeout(function () {
+        delete waiting[id];
+        resolve(null);
+      }, onSite ? 30000 : 10000);
+      waiting[id] = function (m) {
+        clearTimeout(timer);
+        resolve(m);
+      };
+      message.id = id;
+      window.parent.postMessage(message, "*");
+    });
+  }
+  function failed(m) {
+    var error = new Error(m ? m.error.message : "JuicyJuicy didn't answer");
+    error.code = m ? m.error.code : "TIMEOUT";
+    return error;
+  }
+  // Each board's local best; "main" keeps the key it had before boards.
+  function key(board) {
+    return board && board !== "main" ? KEY + ":" + board : KEY;
+  }
+  function readLocal(board) {
+    try {
+      var best = JSON.parse(localStorage.getItem(key(board)));
+      return best && typeof best.score === "number" ? best : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function keepLocal(board, score, order, format) {
+    var best = readLocal(board);
+    var improved = !best || (order === "low" ? score < best.score : score > best.score);
+    if (improved) {
+      best = { score: score, order: order, format: format };
+      try {
+        localStorage.setItem(key(board), JSON.stringify(best));
+      } catch (e) {}
+    }
+    return { cloud: false, best: best.score, rank: null, improved: improved };
+  }
+  juicy.scores = {
+    // Sends a finished run's score: a whole number, or milliseconds for a time. Options (pass the
+    // same ones every time for a board): order "high" (more is better, the default) or "low",
+    // format "points" (the default) or "time", board (only for a game with several, such as
+    // "hard": an id of lowercase letters, digits, - and _; "main" by default). Resolves to
+    // { cloud: true, best, rank, improved } or { cloud: false, best, rank: null, improved }
+    // (signed out: kept in this browser); rejects with an error that has a code.
+    submit: function (score, options) {
+      var order = (options && options.order) || "high";
+      var format = (options && options.format) || "points";
+      var board = options && options.board;
+      var message = { type: "juicyjuicy:score", score: score, order: order, format: format };
+      if (board) message.board = board;
+      return ask(message).then(function (m) {
+        if (!m) {
+          if (onSite) throw failed(null);
+          return keepLocal(board, score, order, format);
+        }
+        if (m.ok) return { cloud: true, best: m.best, rank: m.rank, improved: m.improved };
+        if (m.error.code === "SIGNED_OUT") return keepLocal(board, score, order, format);
+        throw failed(m);
+      });
+    },
+    // The leaderboard's top "limit" (10 by default, at most 100): { cloud, signedIn, order,
+    // format, entries: [{ rank, name, score, me }], me: { rank, score } or null }. Options: board
+    // (as for submit).
+    top: function (limit, options) {
+      var board = options && options.board;
+      var message = { type: "juicyjuicy:scores", limit: limit || 10 };
+      if (board) message.board = board;
+      return ask(message).then(function (m) {
+        if (!m) {
+          if (onSite) throw failed(null);
+          var best = readLocal(board);
+          return {
+            cloud: false,
+            signedIn: false,
+            order: best ? best.order : null,
+            format: best ? best.format : null,
+            entries: best ? [{ rank: 1, name: "You", score: best.score, me: true }] : [],
+            me: best ? { rank: 1, score: best.score } : null
+          };
+        }
+        if (!m.ok) throw failed(m);
+        return {
+          cloud: true,
+          signedIn: m.signedIn,
+          order: m.order,
+          format: m.format,
+          entries: m.entries,
+          me: m.me
+        };
+      });
+    }
+  };
+})(window.juicy);
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { EffectComposer } from './jsm/postprocessing/EffectComposer.js';
@@ -496,7 +624,7 @@ function reset(startX = 0){
   ropeMesh.visible = false; scoreEl.firstChild.nodeValue = Math.floor(startX); updateLvl(); barI.style.width = '0%';
 }
 function updateLvl(){ lvlEl.textContent = `LVL ${levelShown} · ${themes[themeIdxAtLevel(levelShown)].name}`; }
-function startGame(startX = 0){ audioInit(); msg.classList.add('hide'); reset(startX); state = 'play'; fpsAcc = 0; fpsN = 0; fpsT = 0; }
+function startGame(startX = 0){ audioInit(); boardEl.replaceChildren(); msg.classList.add('hide'); reset(startX); state = 'play'; fpsAcc = 0; fpsN = 0; fpsT = 0; }
 
 function candidate(){
   let bestA = null, bd = 1e9;
@@ -545,6 +673,26 @@ function die(){
   bestEl.textContent = 'Rekord: ' + best + ' m';
   sfx.die(); buzz([60,40,90]); shake = .6;
   setMsg('KONIEC', `Dystans: ${s} m · Level ${levelShown}`, `Rekord: ${best} m`, `${cap1(TAP)}, aby zagrać ponownie`);
+  if(!autoplay) showBoard(s);
+}
+/* global highscores (JuicyJuicy) */
+const SCORE_OPTS = { order: 'high', format: 'points' }, boardEl = $('board');
+function row(cls, rank, name, score){
+  const r = document.createElement('div'); r.className = 'r' + (cls ? ' ' + cls : '');
+  const a = document.createElement('b'), n = document.createElement('span'), c = document.createElement('em');
+  a.textContent = '#' + rank; n.textContent = name; c.textContent = score + ' m'; c.style.fontStyle = 'normal'; r.append(a, n, c); return r;
+}
+async function showBoard(score){
+  boardEl.replaceChildren();
+  window.juicy.scores.submit(score, SCORE_OPTS).catch(() => {}).then(() => window.juicy.scores.top(5, SCORE_OPTS)).then(b => {
+    if(state !== 'dead') return;
+    boardEl.replaceChildren();
+    const h = document.createElement('h2'); h.textContent = 'RANKING ŚWIATOWY'; boardEl.append(h);
+    if(!b.entries.length){ const p = document.createElement('div'); p.className = 'note'; p.textContent = 'Brak wyników: bądź pierwszy!'; boardEl.append(p); }
+    b.entries.forEach(e => boardEl.append(row(e.me ? 'me' : '', e.rank, e.name, e.score)));
+    if(b.me && !b.entries.some(e => e.me)) boardEl.append(row('me', b.me.rank, 'Ty', b.me.score));
+    if(!b.signedIn){ const p = document.createElement('div'); p.className = 'note'; p.textContent = 'Zaloguj się na JuicyJuicy, aby trafić do rankingu'; boardEl.append(p); }
+  }).catch(() => {});
 }
 
 /* ---------------- dopamine: level up, toasts, confetti ---------------- */
