@@ -1,0 +1,44 @@
+{
+  "$schema": "https://juicyjuicy.games/schema/juicy.json",
+  "slug": "rope-swing-3d",
+  "id": "vyytcpptx0",
+  "title": "Rope Swing 3D",
+  "description": "Swing from dot to dot through the night city. Hold mouse, Space or touch to shoot a rope, release to fly. Don't fall!",
+  "buildDir": ".",
+  "entry": "index.html",
+  "engine": "vanilla",
+  "madeWith": [
+    "Claude Sonnet 5.5",
+    "Claude Code"
+  ],
+  "genres": [
+    "arcade"
+  ],
+  "tags": [
+    "city"
+  ],
+  "ageRating": "everyone",
+  "languages": [
+    "pl"
+  ],
+  "features": [],
+  "input": [
+    "mouse",
+    "keyboard",
+    "touch"
+  ],
+  "platforms": [
+    "desktop"
+  ],
+  "orientation": "any",
+  "aspectRatio": "16:9",
+  "thumbnail": "cover.webp",
+  "screenshots": [
+    "screenshots/shot-1.webp",
+    "screenshots/shot-2.webp",
+    "screenshots/shot-3.webp",
+    "screenshots/shot-4.webp",
+    "screenshots/shot-5.webp"
+  ],
+  "remixable": false
+}

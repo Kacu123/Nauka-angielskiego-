@@ -186,6 +186,18 @@ function loop(){
   renderer.render(scene, cam);
 }
 reset(); running = false; // show title; start on first click
+// screenshot mode: #jj-shot=N autoplays N*3 simulated seconds
+const shot = +(location.hash.match(/jj-shot=(\d+)/)||[])[1];
+if(shot){
+  msg.classList.add('hide'); running = true; holding = true;
+  const auto = () => {
+    if(!attached){ const c = candidate(); if(c){ attached = c; ropeLen = Math.max(4, pos.distanceTo(c.position)); } }
+    else if(pos.x > attached.position.x + ropeLen*0.55){ attached = null; }
+  };
+  for(let t=0; t<shot*3*60 && pos.y > -6; t++){ auto(); step(1/60); while(anchors[anchors.length-1].position.x < pos.x+120) spawnAnchor(); }
+  if(pos.y <= -6){ pos.set(anchors[2].position.x-3, 9, 0); vel.set(9,2,0); attached=null; }
+  setInterval(()=>{ for(let i=0;i<3;i++){ auto(); step(1/180); } if(pos.y<-6){ pos.y=10; vel.set(9,3,0); attached=null; } while(anchors[anchors.length-1].position.x < pos.x+120) spawnAnchor(); }, 16);
+}
 loop();
 </script>
 </body>
