@@ -7,7 +7,7 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#050818;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #fx,#danger,#flash,#hud,#bar,#mute,#up,#banner,#toast,#msg{z-index:3}
-  #qbtn{margin-top:12px;padding:10px 18px;min-height:44px;border:2px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-weight:700;touch-action:manipulation;cursor:pointer}
+  #qbtn,#mpbtn{margin-top:12px;padding:10px 18px;min-height:44px;border:2px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-weight:700;touch-action:manipulation;cursor:pointer}
   #gl{z-index:1}
   #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -43,6 +43,36 @@
   #board .r b{width:2.2em;opacity:.8}#board .r span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #board .me{color:#ffd23f;font-weight:800}#board .note{margin-top:4px;font-size:12px;opacity:.75;text-align:center}
   @media (max-height:600px){#board{font-size:12px;padding:5px 12px;margin-top:6px}#board .r:nth-of-type(n+4){display:none}}
+  #mp{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:flex-start;color:#fff;background:rgba(5,8,25,.97);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;text-align:center}
+  #mp.on{display:flex}
+  #mp .sc{display:none;flex-direction:column;align-items:center;gap:8px;width:min(92vw,360px);margin:auto}
+  #mp .sc.on{display:flex}
+  #mp h2{margin:0;font-size:clamp(22px,6vw,30px);color:#ffd23f;text-shadow:0 3px 0 #7a4a00}
+  .mbtn{min-height:44px;padding:10px 20px;border:0;border-radius:99px;background:#ff4458;color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 #7a0f1e;touch-action:manipulation;cursor:pointer;width:100%;font-family:inherit}
+  .mbtn.alt{background:rgba(255,255,255,.18);box-shadow:none}
+  .mbtn:disabled{opacity:.45;cursor:default}
+  #mp .row{display:flex;gap:8px;width:100%}
+  #mp .row .mbtn{flex:1}
+  #mp .err{min-height:18px;font-size:14px;color:#ffb3b3}
+  #mp .small{font-size:12px;letter-spacing:2px;opacity:.7}
+  .mlist{width:100%;max-height:34vh;min-height:84px;overflow-y:auto;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:6px;box-sizing:border-box;position:relative;text-align:left;font-size:15px;touch-action:pan-y}
+  .mlist .it{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 6px}
+  .mlist .it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mlist .it.me{color:#ffd23f;font-weight:800}
+  .mlist .it.dim{opacity:.6}
+  .mlist .it button{min-height:36px;min-width:44px;border:0;border-radius:99px;background:#ff4458;color:#fff;font-weight:800;cursor:pointer;touch-action:manipulation}
+  #mpRefresh{position:absolute;right:6px;top:6px;width:44px;height:44px;min-width:44px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;cursor:pointer;z-index:1;touch-action:manipulation}
+  #mpRows{padding-right:46px;min-height:70px}
+  #mpCode{flex:1;min-width:0;height:44px;font-size:20px;letter-spacing:6px;text-transform:uppercase;text-align:center;border-radius:99px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;font-family:inherit}
+  #mpCodeBig{font-size:clamp(36px,11vw,52px);font-weight:900;letter-spacing:10px;padding-left:10px;color:#fff;text-shadow:0 3px 0 #7a0f1e}
+  #mpPubWrap{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px}
+  #mpPubWrap input{width:22px;height:22px}
+  #mpPubTxt,#mpStatus{font-size:13px;opacity:.75}
+  #mpLive{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 58px);z-index:3;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 4px #000;pointer-events:none;text-align:right;display:none}
+  #mpLive .me{color:#ffd23f}
+  #mpCount{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;font-size:clamp(90px,28vw,200px);font-weight:900;color:#fff;text-shadow:0 8px 0 #7a0f1e,0 0 40px rgba(255,200,60,.8);pointer-events:none}
+  #msg .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  @media (max-height:600px){#mp .sc{gap:5px}.mlist{max-height:26vh;min-height:60px}#mpCodeBig{font-size:30px}#mp h2{font-size:20px}.mbtn{min-height:44px;padding:6px 16px}#mpRows{min-height:40px}}
   #msg.hide{display:none}
   body.clean #hud,body.clean #bar,body.clean #mute,body.clean #up,body.clean #toast,body.clean #banner,body.clean #danger{display:none}
   @media (max-width:520px){#lvl{top:calc(env(safe-area-inset-top) + 58px);font-size:12px;max-width:60vw}}
@@ -61,8 +91,15 @@
 <div id="up"><b>▲</b><span></span></div>
 <div id="banner"><div class="k"></div><div class="n"></div></div>
 <div id="toast"></div>
-<div id="msg"><h1>ROPE SWING</h1><p class="a"></p><p class="b"></p><div class="btn"></div><div id="board"></div><button id="qbtn"></button></div>
+<div id="msg"><h1>ROPE SWING</h1><p class="a"></p><p class="b"></p><div class="btn"></div><div id="board"></div><div class="row2"><button id="mpbtn" class="qb">Multiplayer</button><button id="qbtn" class="qb"></button></div></div>
 
+<div id="mpLive"></div><div id="mpCount"></div>
+<div id="mp">
+ <div class="sc" data-s="menu"><h2>MULTIPLAYER</h2><button class="mbtn" id="mpSearch">Szukaj lobby</button><button class="mbtn" id="mpHost">Załóż lobby</button><button class="mbtn alt" id="mpBack">Wróć</button><div class="err"></div></div>
+ <div class="sc" data-s="search"><h2>SZUKAJ LOBBY</h2><div class="mlist"><button id="mpRefresh" aria-label="Refresh">↻</button><div id="mpRows"></div></div><div class="small">PRYWATNE LOBBY? WPISZ KOD</div><div class="row"><input id="mpCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kod lobby"><button class="mbtn" id="mpJoin">Dołącz</button></div><button class="mbtn alt" id="mpSBack">Wróć</button><div class="err"></div></div>
+ <div class="sc" data-s="lobby"><div class="small">KOD LOBBY</div><div id="mpCodeBig"></div><label id="mpPubWrap"><input type="checkbox" id="mpPub" checked><span>Publiczne</span></label><div id="mpPubTxt"></div><div class="mlist" id="mpPlayers"></div><div class="row"><button class="mbtn alt" id="mpInvite">Zaproś</button><button class="mbtn" id="mpStart">Start</button></div><button class="mbtn alt" id="mpLeave">Opuść lobby</button><div class="err"></div><div id="mpStatus"></div></div>
+ <div class="sc" data-s="results"><h2>WYNIKI</h2><div class="mlist" id="mpRes"></div><button class="mbtn" id="mpLobbyBack">Wróć do lobby</button><button class="mbtn alt" id="mpResLeave">Opuść lobby</button></div>
+</div>
 <script>
 // JuicyJuicy highscores: https://juicyjuicy.games/docs/publish#highscores
 window.juicy = window.juicy || {};
@@ -179,6 +216,471 @@ window.juicy.scores || (function (juicy) {
           entries: m.entries,
           me: m.me
         };
+      });
+    }
+  };
+})(window.juicy);
+</script>
+<script>
+// JuicyJuicy multiplayer: https://juicyjuicy.games/docs/publish#multiplayer
+window.juicy = window.juicy || {};
+window.juicy.rooms || (function (juicy) {
+  var CLOSED = { 4001: "TICKET", 4004: "ROOM_NOT_FOUND", 4009: "ROOM_FULL", 4010: "ROOM_LOCKED",
+    4011: "KICKED", 4012: "REPLACED", 4029: "TOO_FAST", 4040: "GAME_GONE", 4503: "OFF" };
+  var onSite = window.parent !== window ? null : false;
+  var inviteUrl = null;
+  var next = 0;
+  var waiting = {};
+  window.addEventListener("message", function (event) {
+    var m = event.data;
+    if (event.source !== window.parent || !m) return;
+    if (m.type !== "juicyjuicy:room-ticket" && m.type !== "juicyjuicy:room-list") return;
+    var done = waiting[m.id];
+    if (!done) return;
+    delete waiting[m.id];
+    onSite = true;
+    done(m);
+  });
+  function fail(code, message) {
+    var error = new Error(message || code);
+    error.code = code;
+    return error;
+  }
+  // The player's answer to a message, or null when not on JuicyJuicy.
+  function ask(message) {
+    return new Promise(function (resolve, reject) {
+      if (onSite === false) return resolve(null);
+      var id = "juicy-room-" + ++next;
+      var timer = setTimeout(function () {
+        delete waiting[id];
+        if (onSite) return reject(fail("TIMEOUT", "JuicyJuicy didn't answer"));
+        onSite = false;
+        resolve(null);
+      }, onSite ? 30000 : 5000);
+      waiting[id] = function (m) {
+        clearTimeout(timer);
+        if (!m.ok) return reject(fail(m.error.code, m.error.message));
+        if (m.inviteUrl) inviteUrl = m.inviteUrl;
+        resolve(m);
+      };
+      message.id = id;
+      window.parent.postMessage(message, "*");
+    });
+  }
+  // The invite code, and a ticket when asked.
+  function askTicket(ticket) {
+    return ask({ type: "juicyjuicy:room", ticket: ticket });
+  }
+
+  function Room(code) {
+    this.code = code;
+    this.me = null;
+    this.host = null;
+    this.max = 0;
+    this.locked = false;
+    this.public = false;
+    this.label = null;
+    this.players = [];
+    this.handlers = {};
+    this.link = null;
+    this.opened = false;
+    this.closed = false;
+    this.reconnecting = false;
+  }
+  // Events: "message" (data, fromId), "join" (player), "leave" (player), "host" (id),
+  // "lock" (locked), "public" (isPublic), "error" (error), "close" (reason),
+  // "reconnecting" (attempt: 1 to 3; show "Reconnecting...", sends meanwhile are dropped) and
+  // "reconnected" (back in the room; "join", "leave" and "host" have told what changed).
+  Room.prototype.on = function (event, handler) {
+    (this.handlers[event] = this.handlers[event] || []).push(handler);
+    return this;
+  };
+  Room.prototype.emit = function (event, a, b) {
+    (this.handlers[event] || []).slice().forEach(function (handler) {
+      try {
+        handler(a, b);
+      } catch (e) {
+        setTimeout(function () { throw e; });
+      }
+    });
+  };
+  Room.prototype.isHost = function () {
+    return this.me !== null && this.me === this.host;
+  };
+  Room.prototype.player = function (id) {
+    for (var i = 0; i < this.players.length; i++) if (this.players[i].id === id) return this.players[i];
+    return null;
+  };
+  // Sends any JSON value to everyone else in the room, or only to the player whose id is "to".
+  Room.prototype.send = function (data, to) {
+    if (this.link) this.link.send({ t: "send", d: data, to: to });
+  };
+  // The host only: stop new players joining (false lets them in again).
+  Room.prototype.lock = function (locked) {
+    if (this.link) this.link.send({ t: "lock", locked: locked !== false });
+  };
+  // The host only: remove a player, who can't come back to this room.
+  Room.prototype.kick = function (id) {
+    if (this.link) this.link.send({ t: "kick", id: id });
+  };
+  // The host only: list the room in the game's public rooms (false: invite only).
+  Room.prototype.setPublic = function (on) {
+    if (this.link) this.link.send({ t: "public", public: on !== false });
+  };
+  // Shows JuicyJuicy's share sheet for the room's invite link, and returns the link.
+  Room.prototype.invite = function () {
+    if (onSite) {
+      window.parent.postMessage({ type: "juicyjuicy:invite", code: this.code }, "*");
+      return inviteUrl + this.code;
+    }
+    return location.origin + location.pathname + "?room=" + this.code;
+  };
+  Room.prototype.leave = function () {
+    this.end("LEFT");
+  };
+  Room.prototype.end = function (reason) {
+    if (this.closed) return;
+    this.closed = true;
+    this.reconnecting = false;
+    var link = this.link;
+    this.link = null;
+    if (link) link.close();
+    this.emit("close", reason);
+  };
+  Room.prototype.receive = function (m) {
+    var room = this;
+    if (m.t === "welcome") {
+      var before = room.players;
+      var host = room.host;
+      room.code = m.room;
+      room.me = m.me;
+      room.host = m.host;
+      room.max = m.max;
+      room.locked = m.locked;
+      room.public = m.public === true;
+      room.label = m.label || null;
+      room.players = m.players;
+      if (!room.opened) {
+        room.opened = true;
+        return room.emit("welcomed", room);
+      }
+      // Back after a dropped connection: who came and went meanwhile.
+      before.forEach(function (p) { if (!room.player(p.id)) room.emit("leave", p); });
+      m.players.forEach(function (p) {
+        if (!before.some(function (q) { return q.id === p.id; })) room.emit("join", p);
+      });
+      if (host !== m.host) room.emit("host", m.host);
+    } else if (m.t === "join") {
+      room.players.push(m.player);
+      room.emit("join", m.player);
+    } else if (m.t === "leave") {
+      var gone = room.player(m.id);
+      if (!gone) return;
+      room.players.splice(room.players.indexOf(gone), 1);
+      room.emit("leave", gone);
+    } else if (m.t === "host") {
+      room.host = m.id;
+      room.emit("host", m.id);
+    } else if (m.t === "lock") {
+      room.locked = m.locked;
+      room.emit("lock", m.locked);
+    } else if (m.t === "public") {
+      room.public = m.public;
+      room.emit("public", m.public);
+    } else if (m.t === "msg") {
+      room.emit("message", m.d, m.from);
+    } else if (m.t === "error") {
+      room.emit("error", fail(m.code, m.message));
+    } else if (m.t === "closed") {
+      room.end(m.reason);
+    }
+  };
+
+  // JuicyJuicy's relay: resolves once it has welcomed this player. "ticket" is the player's answer
+  // with a ticket when there is one already, else a new one is asked for.
+  function connect(room, query, ticket) {
+    return (ticket ? Promise.resolve(ticket) : askTicket(true)).then(function (m) {
+      return new Promise(function (resolve, reject) {
+        var socket = new WebSocket(m.url + "?ticket=" + encodeURIComponent(m.ticket) + query);
+        var welcomed = false;
+        var link = {
+          send: function (message) {
+            if (socket.readyState === 1) socket.send(JSON.stringify(message));
+          },
+          close: function () {
+            socket.close(1000);
+          }
+        };
+        socket.onmessage = function (event) {
+          var message;
+          try {
+            message = JSON.parse(event.data);
+          } catch (e) {
+            return;
+          }
+          if (message.t === "welcome" && !welcomed) {
+            welcomed = true;
+            room.link = link;
+            room.receive(message);
+            if (room.reconnecting) {
+              room.reconnecting = false;
+              room.emit("reconnected");
+            }
+            return resolve(room);
+          }
+          if (room.link === link) room.receive(message);
+        };
+        socket.onclose = function (event) {
+          var reason = CLOSED[event.code];
+          if (!welcomed) return reject(fail(reason || "DISCONNECTED", "Couldn't join the room"));
+          if (room.link !== link) return;
+          room.link = null;
+          if (reason) room.end(reason);
+          else reconnect(room, 0);
+        };
+      });
+    });
+  }
+  // Phones drop connections when the game is in the background: three tries to come back.
+  function reconnect(room, attempt) {
+    if (room.closed) return;
+    if (attempt === 3) return room.end("DISCONNECTED");
+    room.reconnecting = true;
+    room.emit("reconnecting", attempt + 1);
+    setTimeout(function () {
+      if (room.closed) return;
+      connect(room, "&room=" + room.code).catch(function (e) {
+        if (e.code === "DISCONNECTED" || e.code === "TIMEOUT" || e.code === "FAILED") {
+          reconnect(room, attempt + 1);
+        } else {
+          room.end(e.code);
+        }
+      });
+    }, 1000 * Math.pow(2, attempt));
+  }
+
+  // Outside JuicyJuicy: rooms between this origin's tabs. The tab that creates a room relays it,
+  // and the room ends when that tab leaves.
+  var tab = Math.random().toString(36).slice(2);
+  var channel = null;
+  var relays = {};
+  var mine = {};
+  function bus() {
+    if (channel) return channel;
+    channel = new BroadcastChannel("juicyjuicy:rooms");
+    channel.onmessage = function (event) {
+      var e = event.data;
+      if (e.to === "relay" && relays[e.code]) relays[e.code].handle(e.from, e.m);
+      else if (e.to === "list") bus().postMessage({ to: e.from, id: e.id, rooms: localRooms(e.from, e.label) });
+      else if (e.to === tab && e.rooms) { if (lists[e.id]) lists[e.id].push.apply(lists[e.id], e.rooms); }
+      else if (e.to === tab && mine[e.code]) mine[e.code].receive(e.m);
+    };
+    window.addEventListener("pagehide", function () {
+      Object.keys(mine).forEach(function (code) { mine[code].leave(); });
+    });
+    return channel;
+  }
+  function LocalRelay(code, max, options) {
+    this.code = code;
+    this.max = max;
+    this.public = options.public;
+    this.label = options.label;
+    this.locked = false;
+    this.players = [];
+    this.host = null;
+    this.next = 0;
+    this.kicked = {};
+  }
+  LocalRelay.prototype.deliver = function (to, m) {
+    var room = to === tab && mine[this.code];
+    if (room) setTimeout(function () { room.receive(m); });
+    else if (to !== tab) bus().postMessage({ to: to, code: this.code, m: m });
+  };
+  LocalRelay.prototype.everyone = function (m, except) {
+    var relay = this;
+    relay.players.forEach(function (p) { if (p !== except) relay.deliver(p.tab, m); });
+  };
+  LocalRelay.prototype.list = function () {
+    return this.players.map(function (p) { return { id: p.id, name: p.name }; });
+  };
+  // How the room shows in list() to the tab "from", or null when it isn't listed.
+  LocalRelay.prototype.entry = function (from) {
+    var relay = this;
+    var host = null;
+    relay.players.forEach(function (p) { if (p.id === relay.host) host = p; });
+    if (!relay.public || relay.locked || !host || relay.kicked[from]) return null;
+    if (relay.players.length >= relay.max) return null;
+    return { code: relay.code, host: host.name, players: relay.players.length, max: relay.max,
+      label: relay.label };
+  };
+  LocalRelay.prototype.remove = function (player) {
+    this.players.splice(this.players.indexOf(player), 1);
+    this.everyone({ t: "leave", id: player.id });
+    if (this.host !== player.id || !this.players.length) return;
+    this.host = this.players[0].id;
+    this.everyone({ t: "host", id: this.host });
+  };
+  LocalRelay.prototype.handle = function (from, m) {
+    var relay = this;
+    var player = null;
+    relay.players.forEach(function (p) { if (p.tab === from) player = p; });
+    if (m.t === "join") {
+      if (player) return;
+      var refused = relay.kicked[from] ? "KICKED" : relay.locked ? "ROOM_LOCKED"
+        : relay.players.length >= relay.max ? "ROOM_FULL" : null;
+      if (refused) return relay.deliver(from, { t: "closed", reason: refused });
+      player = { id: "p" + ++relay.next, name: "Player " + relay.next, tab: from };
+      relay.players.push(player);
+      if (!relay.host) relay.host = player.id;
+      relay.deliver(from, { t: "welcome", room: relay.code, me: player.id, host: relay.host,
+        max: relay.max, locked: relay.locked, public: relay.public, label: relay.label,
+        players: relay.list() });
+      relay.everyone({ t: "join", player: { id: player.id, name: player.name } }, player);
+    } else if (!player) {
+      return;
+    } else if (m.t === "send") {
+      relay.players.forEach(function (p) {
+        if (p !== player && (m.to == null || m.to === p.id)) {
+          relay.deliver(p.tab, { t: "msg", from: player.id, d: m.d });
+        }
+      });
+    } else if (m.t === "leave") {
+      relay.remove(player);
+    } else if (player.id !== relay.host) {
+      relay.deliver(from, { t: "error", code: "NOT_HOST", message: "Only the host can do that" });
+    } else if (m.t === "lock") {
+      relay.locked = m.locked;
+      relay.everyone({ t: "lock", locked: m.locked });
+    } else if (m.t === "public") {
+      relay.public = m.public;
+      relay.everyone({ t: "public", public: m.public });
+    } else if (m.t === "kick") {
+      relay.players.slice().forEach(function (p) {
+        if (p.id !== m.id || p === player) return;
+        relay.kicked[p.tab] = true;
+        relay.deliver(p.tab, { t: "closed", reason: "KICKED" });
+        relay.remove(p);
+      });
+    }
+  };
+  function joinLocal(room, max, options) {
+    return new Promise(function (resolve, reject) {
+      var code = room.code;
+      if (max) relays[code] = new LocalRelay(code, max, options);
+      mine[code] = room;
+      room.link = {
+        send: function (m) {
+          var relay = relays[code];
+          if (relay) setTimeout(function () { relay.handle(tab, m); });
+          else bus().postMessage({ to: "relay", code: code, from: tab, m: m });
+        },
+        close: function () {
+          delete mine[code];
+          var relay = relays[code];
+          if (!relay) return bus().postMessage({ to: "relay", code: code, from: tab, m: { t: "leave" } });
+          delete relays[code];
+          relay.players.forEach(function (p) {
+            if (p.tab !== tab) relay.deliver(p.tab, { t: "closed", reason: "DISCONNECTED" });
+          });
+        }
+      };
+      room.on("close", function (reason) {
+        if (!room.opened) reject(fail(reason, "Couldn't join the room"));
+      });
+      room.on("welcomed", resolve);
+      bus();
+      room.link.send({ t: "join" });
+      setTimeout(function () {
+        if (!room.opened) room.end("ROOM_NOT_FOUND");
+      }, 2000);
+    });
+  }
+  // The public rooms of this origin's tabs, as list() shows them: other tabs answer within 300 ms.
+  var lists = {};
+  function localRooms(from, label) {
+    var found = [];
+    Object.keys(relays).forEach(function (code) {
+      var entry = relays[code].entry(from);
+      if (entry && (!label || entry.label === label)) found.push(entry);
+    });
+    return found;
+  }
+  function listLocal(label) {
+    return new Promise(function (resolve) {
+      var id = "list-" + ++next;
+      var found = lists[id] = localRooms(tab, label);
+      bus().postMessage({ to: "list", from: tab, id: id, label: label });
+      setTimeout(function () {
+        delete lists[id];
+        resolve(found);
+      }, 300);
+    });
+  }
+  function newCode() {
+    var letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    var code = "";
+    for (var i = 0; i < 6; i++) code += letters[Math.floor(Math.random() * letters.length)];
+    return code;
+  }
+  // A label is the game's own id for a kind of room, never text a player typed.
+  function checkLabel(label) {
+    if (label != null && !/^[a-z0-9-]{1,24}$/.test(label)) {
+      throw fail("INVALID", "A room label is 1 to 24 of a-z, 0-9 and -");
+    }
+    return label || null;
+  }
+
+  juicy.rooms = {
+    // Opens a new room with this player as its host. options.max: most players, 2 to 10.
+    // options.public: true lists it in list() for anyone to join; options.label: the game's id for
+    // the kind of room (a mode, a map), shown in the list.
+    create: function (options) {
+      options = options || {};
+      var max = Math.max(2, Math.min(10, options.max || 10));
+      var label;
+      try {
+        label = checkLabel(options.label);
+      } catch (e) {
+        return Promise.reject(e);
+      }
+      var listed = options.public === true;
+      return askTicket(true).then(function (m) {
+        var room = new Room(null);
+        if (m) {
+          return connect(room, "&create=1&max=" + max + (listed ? "&public=1" : "") +
+            (label ? "&label=" + label : ""), m);
+        }
+        room.code = newCode();
+        return joinLocal(room, max, { public: listed, label: label });
+      });
+    },
+    // Joins the room with this code (from invited(), list(), or typed in by the player).
+    join: function (code) {
+      code = String(code || "").trim().toUpperCase();
+      return askTicket(true).then(function (m) {
+        var room = new Room(code);
+        return m ? connect(room, "&room=" + encodeURIComponent(code), m) : joinLocal(room, 0);
+      });
+    },
+    // The game's public rooms that can be joined now (not full or locked), newest first:
+    // [{ code, host, players, max, label }]. options.label: only rooms with that label.
+    list: function (options) {
+      var label;
+      try {
+        label = checkLabel(options && options.label);
+      } catch (e) {
+        return Promise.reject(e);
+      }
+      return ask({ type: "juicyjuicy:list-rooms", label: label }).then(function (m) {
+        return m ? m.rooms : listLocal(label);
+      });
+    },
+    // The room code of the invite link that opened the game, or null.
+    invited: function () {
+      return askTicket(false).then(function (m) {
+        if (m) return m.invite;
+        var found = /[?&]room=([A-Za-z0-9]{6})/.exec(location.search);
+        return found ? found[1].toUpperCase() : null;
       });
     }
   };
@@ -508,11 +1010,12 @@ const aGeo = new THREE.SphereGeometry(.55,24,18);
 const aMat = new THREE.MeshStandardMaterial({color:0xffc933, emissive:0xff9a1a, emissiveIntensity:2.4, roughness:.25, metalness:.5});
 const aGlowMat = new THREE.SpriteMaterial({map:glowTex, color:0xffb030, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.65, fog:false});
 const ring = new THREE.Mesh(new THREE.TorusGeometry(1,.09,8,40), new THREE.MeshBasicMaterial({color:0x66ffcc, fog:false, toneMapped:false})); scene.add(ring);
-let lastAx = 0;
+let lastAx = 0, arand = Math.random;
 function spawnAnchor(){
   const lv = Math.floor(lastAx/LVL_LEN);
-  lastAx += 7 + Math.random()*5 + Math.min(lv, 4)*.6;
-  const y = 8 + Math.random()*9 + (Math.random() < .25 ? Math.random()*5 : 0);
+  const q1 = arand(), q2 = arand(), q3 = arand(), q4 = arand();
+  lastAx += 7 + q1*5 + Math.min(lv, 4)*.6;
+  const y = 8 + q2*9 + (q3 < .25 ? q4*5 : 0);
   const m = new THREE.Mesh(aGeo, aMat); m.position.set(lastAx, y, 0); m.castShadow = true;
   const gl = new THREE.Sprite(aGlowMat); gl.scale.set(3.4,3.4,1); m.add(gl);
   scene.add(m); anchors.push(m);
@@ -594,7 +1097,7 @@ const sfx = {
 const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 const muteBtn = $('mute'); muteBtn.textContent = muted ? '🔇' : '🔊';
 muteBtn.addEventListener('click', e => { e.stopPropagation(); audioInit(); muted = !muted; localStorage.setItem('ropeswing_mute', muted?'1':'0'); muteBtn.textContent = muted ? '🔇' : '🔊'; });
-for(const b of [muteBtn, qbtn]){ b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('pointerup', e => e.stopPropagation()); }
+for(const b of [muteBtn, qbtn, $('mpbtn')]){ b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('pointerup', e => e.stopPropagation()); }
 qbtn.addEventListener('click', e => { e.stopPropagation(); const order = ['low','medium','high']; const q = order[(order.indexOf(quality)+1)%3]; autoQ = false; localStorage.setItem('ropeswing_q', q); applyQuality(q); });
 
 /* ---------------- game state ---------------- */
@@ -624,7 +1127,7 @@ function reset(startX = 0){
   ropeMesh.visible = false; scoreEl.firstChild.nodeValue = Math.floor(startX); updateLvl(); barI.style.width = '0%';
 }
 function updateLvl(){ lvlEl.textContent = `LVL ${levelShown} · ${themes[themeIdxAtLevel(levelShown)].name}`; }
-function startGame(startX = 0){ audioInit(); boardEl.replaceChildren(); msg.classList.add('hide'); reset(startX); state = 'play'; fpsAcc = 0; fpsN = 0; fpsT = 0; }
+function startGame(startX = 0){ audioInit(); arand = Math.random; boardEl.replaceChildren(); msg.classList.add('hide'); reset(startX); state = 'play'; fpsAcc = 0; fpsN = 0; fpsT = 0; }
 
 function candidate(){
   let bestA = null, bd = 1e9;
@@ -646,28 +1149,31 @@ function grab(c){
 }
 function press(){
   audioInit();
+  if(mpEl.classList.contains('on')) return;
   if(state === 'title') return startGame();
   if(state === 'dead'){ if(performance.now() - deadAt > 600) startGame(); return; }
   if(state === 'paused') return resume();
+  if(state !== 'play') return;
   holding = true;
   const c = candidate(); if(c) grab(c);
 }
 function release(){ holding = false; if(attached){ attached = null; airTime = 0; ropeMesh.visible = false; sfx.release(); } }
 const touches = new Set();
-addEventListener('pointerdown', e => { if(e.target.closest && e.target.closest('button')) return; e.preventDefault(); touches.add(e.pointerId); press(); });
+addEventListener('pointerdown', e => { if(e.target.closest && e.target.closest('button,input,#mp')) return; e.preventDefault(); touches.add(e.pointerId); press(); });
 const up = e => { touches.delete(e.pointerId); if(touches.size === 0) release(); audioInit(); };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
-addEventListener('keydown', e => { if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if(!e.repeat) press(); } });
+addEventListener('keydown', e => { if(mpEl.classList.contains('on')) return; if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if(!e.repeat) press(); } });
 addEventListener('keyup', e => { if(e.code === 'Space') release(); });
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 120));
 
-function pause(){ if(state !== 'play') return; release(); state = 'paused'; setMsg('PAUZA', 'Gra zatrzymana.', '', `${cap1(TAP)}, aby wznowić`); if(ac && ac.suspend) ac.suspend(); }
+function pause(){ if(mp.round){ release(); return; } if(state !== 'play') return; release(); state = 'paused'; setMsg('PAUZA', 'Gra zatrzymana.', '', `${cap1(TAP)}, aby wznowić`); if(ac && ac.suspend) ac.suspend(); }
 function resume(){ msg.classList.add('hide'); state = 'play'; clock.getDelta(); if(ac && ac.resume) ac.resume(); }
 document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); else if(ac && state === 'play') ac.resume(); });
 addEventListener('blur', () => { if(!autoplay) pause(); });
 
 function die(){
+  if(mp.round){ mpDied(); return; }
   state = 'dead'; deadAt = performance.now(); release(); touches.clear();
   const s = Math.floor(maxX); if(s > best){ best = s; localStorage.setItem('ropeswing_best', best); }
   bestEl.textContent = 'Rekord: ' + best + ' m';
@@ -779,6 +1285,7 @@ function loop(){
   requestAnimationFrame(loop);
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, 1/30);
   tAcc += dt;
+  mpTick(dt, performance.now());
   if(state === 'play'){
     for(let i=0;i<3;i++){ if(autoplay) auto(); step(dt/3); }
     if(!attached) airTime += dt;
@@ -802,8 +1309,11 @@ function loop(){
   const speed = vel.length();
 
   const lead = halfH*aspect()*.4;
-  camX += (pos.x + lead - camX)*Math.min(1, dt*4);
-  const camYT = camBase + Math.max(0, pos.y - (camBase + halfH*.8))*.4;
+  let followX = pos.x;
+  if(state === 'spectate'){ let b = -1; for(const id in mp.ghosts){ const g = mp.ghosts[id]; if(!g.dead && g.x > b) b = g.x; } if(b > 0) followX = b;
+    const Lg = Math.floor(followX/LVL_LEN) + 1; if(Lg !== levelShown){ levelShown = Lg; updateLvl(); applyTheme(themeIdxAtLevel(Lg), false); } }
+  camX += (followX + lead - camX)*Math.min(1, dt*4);
+  const camYT = camBase + (state === 'spectate' ? 0 : Math.max(0, pos.y - (camBase + halfH*.8))*.4);
   camY += (camYT - camY)*Math.min(1, dt*3);
   fovPunch *= Math.pow(.02, dt);
   cam.fov = BASE_FOV + Math.min(speed, 50)*.12 + fovPunch; cam.updateProjectionMatrix();
@@ -850,6 +1360,190 @@ function loop(){
   if(composer) composer.render(); else renderer.render(scene, cam);
 }
 
+/* ---------------- multiplayer: ghost race over JuicyJuicy rooms ---------------- */
+const ROUND_MS = /mpfast/.test(location.hash) ? 9000 : 90000;
+function seededRng(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mp = { room:null, round:false, t0:0, cdEnd:0, prog:{}, ghosts:{}, judge:0, sendT:0, liveT:0, lastList:0 };
+const mpEl = $('mp'), mpLive = $('mpLive'), mpCount = $('mpCount');
+const GCOL = [0x3fd0ff, 0xff4458, 0x7dff6b, 0xff7ae0, 0xffd23f, 0xb36bff];
+const r1 = v => Math.round(v*10)/10;
+const ERR = { SIGNED_OUT:'Zaloguj się na JuicyJuicy, aby grać z innymi.', ROOM_NOT_FOUND:'Nie ma takiego lobby.', ROOM_FULL:'Lobby jest pełne.', ROOM_LOCKED:'Runda już trwa. Poczekaj na lobby.',
+  KICKED:'Zostałeś usunięty z lobby.', RATE_LIMITED:'Zbyt szybko, spróbuj za chwilę.', TIMEOUT:'JuicyJuicy nie odpowiada.', DISCONNECTED:'Połączenie przerwane.', OFF:'Multiplayer jest wyłączony.',
+  PAUSED:'Multiplayer jest chwilowo wstrzymany.', GAME_GONE:'Gra została wyłączona.', REPLACED:'Dołączyłeś z innej karty.', INVALID:'Nieprawidłowy kod.' };
+function mpErr(code){ mpEl.querySelectorAll('.err').forEach(e => e.textContent = code ? (ERR[code] || `Nie udało się (${code}).`) : ''); }
+function mpScreen(name){ mpEl.classList.add('on'); mpEl.querySelectorAll('.sc').forEach(x => x.classList.toggle('on', x.dataset.s === name)); }
+const mpClose = () => mpEl.classList.remove('on');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+
+/* ghosts of the other players */
+function nameSprite(name, color){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.font = '900 34px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(name.slice(0,14), 128, 34);
+  g.fillStyle = '#' + new THREE.Color(color).getHexString(); g.fillText(name.slice(0,14), 128, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.scale.set(7,1.75,1); sp.renderOrder = 10; return sp;
+}
+function makeGhost(id){
+  const p = mp.room && mp.room.player(id), color = GCOL[(parseInt(String(id).slice(1)) || 0) % GCOL.length];
+  const mats = []; const gm = c => { const m = new THREE.MeshStandardMaterial({color:c, roughness:.8, transparent:true, opacity:.6, depthWrite:false}); mats.push(m); return m; };
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  body.add(part(new THREE.CapsuleGeometry(.42,.5,4,10), gm(color)));
+  const hd = part(new THREE.SphereGeometry(.4,14,10), gm(0xf0bd94), 0,1.05,0); body.add(hd);
+  body.add(part(new THREE.SphereGeometry(.45,14,6,0,Math.PI*2,0,Math.PI/2), gm(color), 0,1.11,0));
+  for(const s of [-1,1]){ body.add(part(new THREE.CapsuleGeometry(.2,.5,4,8), gm(0x2c4bb8), s*.22,-.95,0)); }
+  body.children.forEach(m => m.castShadow = false);
+  root.scale.setScalar(1.3);
+  const label = nameSprite((p && p.name) || '?', color); label.position.set(0, 3.6, 0); root.add(label);
+  const ropeG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const rope = new THREE.Line(ropeG, new THREE.LineBasicMaterial({color, transparent:true, opacity:.7, fog:false})); rope.frustumCulled = false; rope.visible = false;
+  scene.add(root, rope);
+  const g = { id, root, body, rope, ropeG, mats, x:0, y:10, tx:0, ty:10, ax:null, ay:0, dead:false, color };
+  mp.ghosts[id] = g; return g;
+}
+function dropGhost(id){ const g = mp.ghosts[id]; if(!g) return; scene.remove(g.root, g.rope); delete mp.ghosts[id]; }
+function clearGhosts(){ Object.keys(mp.ghosts).forEach(dropGhost); }
+function updateGhosts(dt){
+  const k = Math.min(1, dt*10);
+  for(const id in mp.ghosts){ const g = mp.ghosts[id];
+    const px = g.x; g.x += (g.tx - g.x)*k; g.y += (g.ty - g.y)*k;
+    g.root.position.set(g.x, g.y, -.6); g.root.visible = !g.dead || mp.round;
+    const hang = g.ax != null, ang = hang ? Math.atan2(g.ay - g.y, g.ax - g.x) - Math.PI/2 : clamp(-(g.x - px)*8*dt*60*.02, -.6, .6);
+    g.body.rotation.z += wrap(ang - g.body.rotation.z)*k;
+    const op = g.dead ? .18 : .6; if(g.mats[0].opacity !== op) g.mats.forEach(m => m.opacity = op);
+    g.rope.visible = hang && !g.dead;
+    if(hang){ const a = g.ropeG.attributes.position; a.setXYZ(0, g.x - Math.sin(g.body.rotation.z)*2, g.y + Math.cos(g.body.rotation.z)*2, -.6); a.setXYZ(1, g.ax, g.ay, -.6); a.needsUpdate = true; }
+  }
+}
+
+/* menus */
+function lobbyRows(){
+  const room = mp.room; if(!room) return;
+  $('mpCodeBig').textContent = room.code;
+  const host = room.isHost(), box = $('mpPlayers'); box.replaceChildren();
+  room.players.forEach(p => {
+    const row = el('div', 'it' + (p.id === room.me ? ' me' : '')); row.append(el('span', '', p.name + (p.id === room.host ? ' 👑' : '') + (p.id === room.me ? ' (Ty)' : '')));
+    if(host && p.id !== room.me){ const b = el('button', '', '×'); b.setAttribute('aria-label', 'Kick ' + p.name); b.onclick = () => room.kick(p.id); row.append(b); }
+    box.append(row);
+  });
+  if(room.players.length < room.max) box.append(el('div', 'it dim', `Czekam na graczy… ${room.players.length}/${room.max}`));
+  $('mpPubWrap').style.display = host ? 'flex' : 'none'; $('mpPub').checked = room.public;
+  $('mpPubTxt').textContent = room.public ? 'Publiczne: widoczne w „Szukaj lobby”.' : 'Prywatne: tylko z kodem lub linkiem.';
+  const st = $('mpStart'); st.style.display = host ? '' : 'none'; st.disabled = room.players.length < 2; st.textContent = room.players.length < 2 ? 'Start (min. 2 graczy)' : 'Start';
+  if(!host) $('mpStatus').textContent = 'Czekam na hosta…'; else $('mpStatus').textContent = '';
+}
+function mpEnter(open){
+  mpErr('');
+  return open().then(room => { enterRoom(room); }).catch(e => { mpErr(e.code); });
+}
+function enterRoom(room){
+  mp.room = room; mp.round = false; mp.prog = {};
+  room.on('join', () => { if(mp.room === room) lobbyRows(); });
+  room.on('leave', p => { if(mp.room !== room) return; delete mp.prog[p.id]; dropGhost(p.id); lobbyRows(); if(mp.round && room.isHost()) mpJudge(); });
+  room.on('host', () => { if(mp.room !== room) return; lobbyRows(); if(mp.round && room.isHost()) mpStartJudge(); });
+  room.on('public', () => { if(mp.room === room) lobbyRows(); });
+  room.on('message', (d, from) => mpMessage(d, from));
+  room.on('reconnecting', () => { $('mpStatus').textContent = 'Łączenie ponownie…'; });
+  room.on('reconnected', () => { $('mpStatus').textContent = ''; lobbyRows(); });
+  room.on('close', reason => { if(mp.room !== room) return; mpCleanup(); mpScreen('menu'); mpErr(reason === 'LEFT' ? '' : reason); });
+  mpScreen('lobby'); lobbyRows();
+}
+function mpCleanup(){
+  mp.room = null; mp.round = false; clearInterval(mp.judge); clearGhosts(); mp.prog = {};
+  mpLive.style.display = 'none'; mpCount.style.display = 'none'; hero.visible = true; arand = Math.random;
+  reset(0); state = 'mpidle'; msg.classList.add('hide');
+}
+async function mpRefresh(){
+  const now = performance.now(); if(now - mp.lastList < 5000) return; mp.lastList = now;
+  const rows = $('mpRows'); rows.replaceChildren(el('div', 'it dim', 'Szukam…'));
+  try{
+    const list = await window.juicy.rooms.list(); rows.replaceChildren();
+    if(!list.length) rows.append(el('div', 'it dim', 'Brak otwartych lobby. Załóż własne!'));
+    list.forEach(r => { const row = el('div', 'it'); row.append(el('span', '', r.host), el('span', '', `${r.players}/${r.max}`)); row.lastChild.style.flex = '0 0 auto';
+      const b = el('button', '', 'Dołącz'); b.onclick = () => mpEnter(() => window.juicy.rooms.join(r.code)); row.append(b); rows.append(row); });
+  }catch(e){ rows.replaceChildren(); mpErr(e.code); }
+}
+$('mpbtn').addEventListener('click', e => { e.stopPropagation(); audioInit(); mpErr(''); mpScreen('menu'); });
+$('mpBack').onclick = () => { mpClose(); if(state === 'mpidle'){ state = 'title'; msg.classList.remove('hide'); } };
+$('mpHost').onclick = () => mpEnter(() => window.juicy.rooms.create({ max:4, public:true }));
+$('mpSearch').onclick = () => { mpErr(''); mpScreen('search'); mp.lastList = 0; mpRefresh(); };
+$('mpRefresh').onclick = mpRefresh;
+$('mpSBack').onclick = () => { mpErr(''); mpScreen('menu'); };
+$('mpJoin').onclick = () => mpEnter(() => window.juicy.rooms.join($('mpCode').value));
+$('mpCode').addEventListener('keydown', e => { if(e.key === 'Enter') $('mpJoin').click(); });
+$('mpCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+$('mpPub').onchange = e => { if(mp.room) mp.room.setPublic(e.target.checked); };
+$('mpInvite').onclick = () => { if(mp.room) mp.room.invite(); };
+$('mpLeave').onclick = () => { if(mp.room) mp.room.leave(); };
+$('mpResLeave').onclick = () => { if(mp.room) mp.room.leave(); };
+$('mpLobbyBack').onclick = () => { mpScreen('lobby'); lobbyRows(); };
+$('mpStart').onclick = () => {
+  const room = mp.room; if(!room || !room.isHost() || room.players.length < 2) return;
+  const seed = Math.floor(Math.random()*4294967295); room.lock(); room.send({ k:'start', seed }); beginRound(seed);
+};
+
+/* the round */
+function beginRound(seed){
+  const room = mp.room; if(!room) return;
+  audioInit(); mpClose(); msg.classList.add('hide'); boardEl.replaceChildren(); clearGhosts();
+  mp.round = true; mp.prog = {}; room.players.forEach(p => { mp.prog[p.id] = { m:0, dead:false }; });
+  arand = seededRng(seed); reset(0); hero.visible = true;
+  room.players.forEach(p => { if(p.id !== room.me) makeGhost(p.id); });
+  state = 'countdown'; mp.cdEnd = performance.now() + 3200; mpCount.style.display = 'flex'; mpLive.style.display = 'block'; mpLiveUpdate();
+}
+function mpMessage(d, from){
+  if(!d || typeof d !== 'object' || !mp.room) return;
+  if(d.k === 'start'){ if(from === mp.room.host) beginRound(d.seed >>> 0); }
+  else if(d.k === 'p'){
+    if(!mp.round) return; const g = mp.ghosts[from] || (mp.room.player(from) && makeGhost(from)); if(!g) return;
+    g.tx = +d.x || 0; g.ty = +d.y || 0; g.ax = d.ax == null ? null : +d.ax; g.ay = +d.ay || 0;
+    (mp.prog[from] = mp.prog[from] || { m:0, dead:false }).m = Math.max(mp.prog[from].m, d.m|0);
+  }
+  else if(d.k === 'd'){ const pr = mp.prog[from] = mp.prog[from] || { m:0, dead:false }; pr.dead = true; pr.m = Math.max(pr.m, d.m|0); const g = mp.ghosts[from]; if(g) g.dead = true; mpLiveUpdate(); if(mp.room.isHost()) mpJudge(); }
+  else if(d.k === 'end'){ if(mp.round && Array.isArray(d.r)) mpResults(d.r); }
+}
+function mpStartJudge(){ clearInterval(mp.judge); mp.judge = setInterval(mpJudge, 1000); }
+function mpJudge(){
+  const room = mp.room; if(!room || !mp.round || !room.isHost() || state === 'countdown') return;
+  const over = performance.now() - mp.t0 > ROUND_MS, all = room.players.every(p => (mp.prog[p.id] || {}).dead);
+  if(!over && !all) return;
+  const r = room.players.map(p => ({ id:p.id, name:p.name, m:(mp.prog[p.id] || {}).m || 0 })).sort((a,b) => b.m - a.m);
+  room.send({ k:'end', r }); mpResults(r);
+}
+function mpDied(){
+  const room = mp.room, m = Math.floor(maxX); state = 'spectate'; release(); touches.clear(); hero.visible = false; ropeMesh.visible = false;
+  sfx.die(); buzz([60,40,90]); shake = .5; popText('ODPADŁEŚ! ' + m + ' m');
+  (mp.prog[room.me] = mp.prog[room.me] || { m:0, dead:false }).dead = true; mp.prog[room.me].m = m;
+  room.send({ k:'d', m }); window.juicy.scores.submit(m, SCORE_OPTS).catch(() => {}); mpLiveUpdate(); if(room.isHost()) mpJudge();
+}
+function mpResults(r){
+  const room = mp.room; mp.round = false; clearInterval(mp.judge); clearGhosts(); hero.visible = true; ropeMesh.visible = false;
+  mpLive.style.display = 'none'; mpCount.style.display = 'none'; state = 'mpidle';
+  const box = $('mpRes'); box.replaceChildren();
+  r.forEach((x, i) => { const p = room && room.player(x.id); const row = el('div', 'it' + (room && x.id === room.me ? ' me' : ''));
+    row.append(el('span', '', `${['🥇','🥈','🥉'][i] || '#' + (i+1)} ${p ? p.name : x.name}`), el('span', '', x.m + ' m')); row.lastChild.style.cssText = 'flex:0 0 auto;text-align:right'; box.append(row); });
+  if(r[0] && room && r[0].id === room.me){ levelUpFx(); }
+  if(room && room.isHost()) room.lock(false);
+  mpScreen('results'); buzz([30,40,90]); sfx.level();
+}
+function levelUpFx(){ const cols = ['#ffd23f','#ff4458','#3fd0ff','#7dff6b','#ff7ae0','#ffffff']; for(let i=0;i<120;i++) confetti.push({x:innerWidth/2, y:innerHeight*.3, vx:rnd(-9,9), vy:rnd(-14,-2), r:rnd(0,6), vr:rnd(-.3,.3), c:pick(cols), s:rnd(5,11), life:rnd(90,160)}); }
+function mpLiveUpdate(){
+  const room = mp.room; if(!room || !mp.round) return;
+  const rows = room.players.map(p => ({ id:p.id, name:p.name, m:(p.id === room.me ? Math.floor(maxX) : (mp.prog[p.id] || {}).m) || 0, dead:(mp.prog[p.id] || {}).dead })).sort((a,b) => b.m - a.m);
+  mpLive.replaceChildren(...rows.slice(0,5).map((r, i) => { const d = el('div', r.id === room.me ? 'me' : '', `${i+1}. ${r.name.slice(0,12)} ${r.m} m${r.dead ? ' ✖' : ''}`); return d; }));
+}
+function mpTick(dt, now){
+  if(state === 'countdown'){
+    const left = mp.cdEnd - now;
+    if(left <= 0){ state = 'play'; mp.t0 = now; mpCount.style.display = 'none'; if(mp.room.isHost()) mpStartJudge(); sfx.mile(); }
+    else mpCount.textContent = Math.ceil(left/1000);
+  }
+  if(!mp.round) return;
+  updateGhosts(dt);
+  if(state === 'play'){ const me = mp.prog[mp.room.me] = mp.prog[mp.room.me] || { m:0, dead:false }; me.m = Math.max(me.m, Math.floor(maxX)); mp.sendT += dt; if(mp.sendT > .1){ mp.sendT = 0;
+      mp.room.send({ k:'p', x:r1(pos.x), y:r1(pos.y), ax:attached ? r1(attached.position.x) : null, ay:attached ? r1(attached.position.y) : 0, m:Math.floor(maxX) }); } }
+  mp.liveT += dt; if(mp.liveT > .3){ mp.liveT = 0; mpLiveUpdate(); }
+}
+
 /* ---------------- boot ---------------- */
 if(/clean/.test(location.hash)) document.body.classList.add('clean');
 applyQuality(quality);
@@ -861,6 +1555,7 @@ if(shot){  // screenshot mode used by the JuicyJuicy `capture` command
   maxX = Math.max(maxX, pos.x); snapCamera(); nextBg = camX - 120; clearScenery();
 }
 loop();
+window.juicy.rooms.invited().then(code => { if(code && !shot){ mpScreen('menu'); mpEnter(() => window.juicy.rooms.join(code)); } }).catch(() => {});
 </script>
 </body>
 </html>

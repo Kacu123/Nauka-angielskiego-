@@ -22,9 +22,10 @@
     "pl"
   ],
   "features": [
-    "touch",
     "auto-pause",
-    "highscores"
+    "highscores",
+    "multiplayer",
+    "touch"
   ],
   "input": [
     "mouse",
