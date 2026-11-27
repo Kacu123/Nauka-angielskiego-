@@ -21,14 +21,19 @@
   "languages": [
     "pl"
   ],
-  "features": [],
+  "features": [
+    "touch",
+    "auto-pause",
+    "highscores"
+  ],
   "input": [
     "mouse",
     "keyboard",
     "touch"
   ],
   "platforms": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "orientation": "any",
   "aspectRatio": "16:9",
