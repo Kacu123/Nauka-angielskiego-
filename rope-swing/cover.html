@@ -1,22 +1,20 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}
-body{margin:0;width:1280px;height:720px;overflow:hidden;position:relative;font-family:"Arial Black","Impact",system-ui,sans-serif;background:#1b8fd6}
-.bg{position:absolute;inset:0;background:url(cover_bg.jpg) center/cover;filter:saturate(1.6) contrast(1.15) brightness(.95)}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,60,150,.0) 35%,rgba(50,0,100,.28) 100%),radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 55%,rgba(40,0,80,.3) 100%)}
-.title{position:absolute;left:0;right:0;bottom:34px;text-align:center;transform:rotate(-3deg);line-height:.86}
-.title span{display:block;font-size:196px;letter-spacing:-4px;color:#fff;
- -webkit-text-stroke:14px #3b0a73;paint-order:stroke fill;
- text-shadow:0 8px 0 #3b0a73,0 16px 0 #ff2d95,0 24px 0 #ff2d95,0 34px 40px rgba(0,0,0,.45)}
-.title .l1{background:linear-gradient(#fff9b0,#ffd23f 55%,#ff9a1a);-webkit-background-clip:text;background-clip:text}
-.sticker{position:absolute;font-weight:900;text-transform:uppercase;border:6px solid #fff;border-radius:22px;padding:10px 22px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}
-.s1{left:46px;top:40px;font-size:40px;background:linear-gradient(135deg,#ff2d95,#ff7a1a);transform:rotate(-6deg)}
-.s2{right:46px;top:44px;font-size:34px;background:linear-gradient(135deg,#00d9ff,#7a5cff);transform:rotate(5deg)}
-.s3{right:70px;top:140px;font-size:70px;line-height:1;padding:6px 20px;background:#ffe14a;color:#c4163f;transform:rotate(-9deg);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border-color:#c4163f}
-.tag{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:26px;letter-spacing:6px;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.6)}
+body{margin:0;width:1280px;height:720px;overflow:hidden;position:relative;background:#1a0a3a;font-family:"Arial Black","Impact",system-ui,sans-serif}
+.bg{position:absolute;inset:0;background:url(cover_bg.jpg) center/cover;filter:saturate(1.15) contrast(1.08)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 45%,rgba(0,0,0,0) 40%,rgba(10,0,30,.55) 100%),linear-gradient(90deg,rgba(15,0,40,.65) 0%,rgba(15,0,40,0) 55%),linear-gradient(0deg,rgba(10,0,30,.6) 0%,rgba(10,0,30,0) 35%)}
+.title{position:absolute;left:60px;bottom:96px;line-height:.84;transform:skewX(-8deg)}
+.title span{display:block;font-size:178px;letter-spacing:-3px;text-transform:uppercase;font-style:italic;font-weight:900}
+.l1{color:#fff;text-shadow:0 0 18px rgba(255,255,255,.55),0 0 60px rgba(255,63,164,.8),0 6px 0 #3b0a73}
+.l2{background:linear-gradient(180deg,#fff7b0 0%,#ffd23f 40%,#ff7a1a 75%,#ff2d95 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,90,60,.7)) drop-shadow(0 6px 0 #3b0a73);margin-left:38px}
+.tag{position:absolute;left:66px;bottom:52px;color:#fff;font-size:25px;letter-spacing:7px;text-shadow:0 0 14px rgba(0,240,255,.9),0 2px 8px #000;font-family:system-ui,sans-serif;font-weight:800}
+.tag b{color:#00f0ff}
+.pill{position:absolute;top:34px;left:60px;display:flex;gap:12px;font-family:system-ui,sans-serif;font-weight:800;font-size:19px;letter-spacing:3px}
+.pill i{font-style:normal;padding:8px 18px;border:2px solid rgba(255,255,255,.7);border-radius:99px;background:rgba(20,0,50,.45);color:#fff;backdrop-filter:blur(3px);text-transform:uppercase}
+.pill i:first-child{border-color:#00f0ff;color:#00f0ff}.pill i:last-child{border-color:#ff3fa4;color:#ff7ac0}
 </style></head><body>
-<div class="bg"></div><div class="shade"></div>
-<div class="sticker s1">6 worlds</div>
-<div class="sticker s2">Swing &bull; Fly &bull; Repeat</div>
-<div class="sticker s3">NEW!</div>
-<div class="title"><span class="l1">ROPE</span><span>SWING</span></div>
+<div class="bg"></div><div class="vig"></div>
+<div class="pill"><i>6 worlds</i><i>Multiplayer</i></div>
+<div class="title"><span class="l1">Rope</span><span class="l2">Swing</span></div>
+<div class="tag">SWING THE CITY. <b>BEAT YOUR FRIENDS.</b></div>
 </body></html>
