@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Rope Swing 3D</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;font-family:system-ui,sans-serif;touch-action:none;user-select:none}
+  canvas{display:block}
+  #hud{position:fixed;top:12px;left:0;right:0;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000}
+  #score{font-size:42px;font-weight:800}
+  #best{font-size:14px;opacity:.7}
+  #msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:rgba(5,8,25,.55);cursor:pointer}
+  #msg h1{font-size:56px;margin:0 0 8px;color:#ff4458}
+  #msg p{margin:4px;font-size:18px;opacity:.9}
+  #msg.hide{display:none}
+</style>
+</head>
+<body>
+<div id="hud"><div id="score">0</div><div id="best"></div></div>
+<div id="msg"><h1>ROPE SWING</h1><p>Przytrzymaj mysz / spację / dotyk, żeby zarzucić linę na najbliższą kropkę.</p><p>Puść, żeby wyskoczyć. Nie spadnij!</p><p><b>Kliknij, aby zagrać</b></p></div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+
+const W = () => innerWidth, H = () => innerHeight;
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1026);
+scene.fog = new THREE.Fog(0x0b1026, 40, 120);
+const cam = new THREE.PerspectiveCamera(50, W()/H(), 0.1, 300);
+scene.add(new THREE.AmbientLight(0x8899cc, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(10,30,20); scene.add(sun);
+
+// --- city background (instanced-ish: simple boxes, recycled) ---
+const bgGroup = new THREE.Group(); scene.add(bgGroup);
+const bMat = [0x1a2350,0x222c66,0x151c44].map(c=>new THREE.MeshStandardMaterial({color:c}));
+const buildings = [];
+function spawnBuilding(x){
+  const h = 10+Math.random()*35, w = 4+Math.random()*6;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,6), bMat[Math.floor(Math.random()*3)]);
+  m.position.set(x, -25+h/2, -18-Math.random()*14);
+  bgGroup.add(m); buildings.push(m);
+}
+let nextB = -40; while(nextB<150){ spawnBuilding(nextB); nextB += 5+Math.random()*5; }
+
+// --- anchors ---
+const anchors = [];
+const aGeo = new THREE.SphereGeometry(0.5,16,16);
+const aMat = new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffa500,emissiveIntensity:.8});
+const ringGeo = new THREE.TorusGeometry(0.9,0.07,8,32);
+const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:0x66ffcc})); scene.add(ring);
+let lastAx = 0;
+function spawnAnchor(){
+  lastAx += 7 + Math.random()*5;
+  const y = 8 + Math.random()*9;
+  const m = new THREE.Mesh(aGeo, aMat);
+  m.position.set(lastAx, y, 0);
+  scene.add(m); anchors.push(m);
+}
+
+// --- player ---
+const player = new THREE.Group();
+const suit = new THREE.MeshStandardMaterial({color:0xe3243b});
+const blue = new THREE.MeshStandardMaterial({color:0x1c3fbf});
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35,0.7,4,12), blue); player.add(body);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.4,16,16), suit); head.position.y = 0.85; player.add(head);
+const eyeM = new THREE.MeshBasicMaterial({color:0xffffff});
+for(const s of [-1,1]){ const e=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),eyeM); e.scale.set(1,1.5,.5); e.position.set(s*.17,.92,.36); player.add(e); }
+scene.add(player);
+
+const ropeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({color:0xffffff}));
+rope.frustumCulled = false; rope.visible = false; scene.add(rope);
+
+// --- state ---
+const G = 32;
+let pos, vel, attached, ropeLen, holding = false, running = false, dead = false, camX = 0;
+let best = +localStorage.getItem('ropeswing_best') || 0;
+const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best'), msg = document.getElementById('msg');
+bestEl.textContent = 'Rekord: ' + best;
+
+function reset(){
+  anchors.forEach(a=>scene.remove(a)); anchors.length = 0;
+  lastAx = -2; for(let i=0;i<14;i++) spawnAnchor();
+  pos = new THREE.Vector3(0,10,0); vel = new THREE.Vector3(9,2,0);
+  attached = null; dead = false; running = true; camX = 0;
+  rope.visible = false; scoreEl.textContent = '0';
+}
+
+function candidate(){
+  let bestA=null, bd=1e9;
+  for(const a of anchors){
+    const dx = a.position.x-pos.x, dy = a.position.y-pos.y;
+    if(dx < -2 || dy < 2) continue;      // must be ahead and above
+    const d = Math.hypot(dx,dy);
+    if(d < 22 && d < bd){ bd=d; bestA=a; }
+  }
+  return bestA;
+}
+
+function press(){
+  if(!running){ if(dead || !msg.classList.contains('hide')){ msg.classList.add('hide'); reset(); } return; }
+  holding = true;
+  const c = candidate();
+  if(c){
+    attached = c;
+    ropeLen = Math.max(4, pos.distanceTo(c.position));
+    // slight swing boost
+    vel.multiplyScalar(1.05);
+  }
+}
+function release(){ holding = false; attached = null; rope.visible = false; }
+
+addEventListener('pointerdown', e=>{ e.preventDefault(); press(); });
+addEventListener('pointerup', release);
+addEventListener('keydown', e=>{ if(e.code==='Space' && !e.repeat){ e.preventDefault(); press(); } });
+addEventListener('keyup', e=>{ if(e.code==='Space') release(); });
+addEventListener('resize', ()=>{ renderer.setSize(W(),H()); cam.aspect=W()/H(); cam.updateProjectionMatrix(); });
+
+function die(){
+  running = false; dead = true; release();
+  const s = Math.floor(pos.x);
+  if(s > best){ best = s; localStorage.setItem('ropeswing_best', best); }
+  bestEl.textContent = 'Rekord: ' + best;
+  msg.querySelector('h1').textContent = 'KONIEC';
+  msg.querySelectorAll('p')[0].textContent = 'Dystans: ' + s + ' m';
+  msg.querySelectorAll('p')[1].textContent = 'Rekord: ' + best + ' m';
+  msg.querySelectorAll('p')[2].innerHTML = '<b>Kliknij, aby zagrać ponownie</b>';
+  msg.classList.remove('hide');
+}
+
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+function step(dt){
+  vel.y -= G*dt;
+  pos.addScaledVector(vel, dt);
+  if(attached){
+    const a = attached.position;
+    tmp.subVectors(pos, a);
+    const d = tmp.length();
+    if(d > ropeLen){
+      tmp.divideScalar(d);
+      pos.copy(a).addScaledVector(tmp, ropeLen);
+      const vr = vel.dot(tmp);
+      if(vr > 0) vel.addScaledVector(tmp, -vr);
+    }
+    // keep rope from going far behind: auto-release when well past anchor
+    if(pos.x - a.x > ropeLen*0.9 && holding) { /* allow swing */ }
+  }
+  vel.z = 0; pos.z = 0;
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 1/30);
+  if(running){
+    for(let i=0;i<3;i++) step(dt/3);
+    if(pos.y < -8) die();
+    while(anchors[anchors.length-1].position.x < pos.x + 120) spawnAnchor();
+    while(anchors.length && anchors[0].position.x < pos.x - 30){ scene.remove(anchors.shift()); }
+    scoreEl.textContent = Math.max(0, Math.floor(pos.x));
+  }
+  // buildings recycle
+  for(const b of buildings) if(b.position.x < camX-60){ b.position.x += 220 + Math.random()*10; }
+
+  player.position.copy(pos);
+  player.rotation.z = Math.atan2(vel.y, vel.x) - Math.PI/2 + (attached ? 0 : 0);
+  if(attached){
+    rope.visible = true;
+    const p = ropeGeo.attributes.position;
+    p.setXYZ(0, pos.x, pos.y+0.5, 0); p.setXYZ(1, attached.position.x, attached.position.y, 0);
+    p.needsUpdate = true;
+  }
+  const c = running && !attached ? candidate() : null;
+  ring.visible = !!c;
+  if(c){ ring.position.copy(c.position); ring.rotation.z += dt*2; }
+  for(const a of anchors) a.scale.setScalar(a===c||a===attached ? 1.4 : 1);
+
+  camX += (pos.x + 12 - camX) * Math.min(1, dt*4);
+  cam.position.set(camX, 8, 34);
+  cam.lookAt(camX, 8, 0);
+  renderer.render(scene, cam);
+}
+reset(); running = false; // show title; start on first click
+loop();
+</script>
+</body>
+</html>
