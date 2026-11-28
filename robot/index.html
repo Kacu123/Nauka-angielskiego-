@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Symulator robota przemysłowego</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#0d131d;color:#e8eef7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:960px;margin:0 auto;position:relative}
+#hud{padding:calc(6px + env(safe-area-inset-top)) 10px 4px;background:#141c2a;border-bottom:1px solid #263247}
+.r1,.r2{display:flex;align-items:center;gap:6px}
+.r1{justify-content:space-between;font-size:14px;font-weight:600}
+.r2{margin-top:4px;flex-wrap:wrap}
+.chip{background:#1d2840;border-radius:8px;padding:3px 8px;font-size:12px;color:#aab8d0;white-space:nowrap}
+.chip b{color:#fff;font-variant-numeric:tabular-nums}
+.chip.bad b{color:#ff6b5e}.chip.good b{color:#5ee08a}
+.ib{background:#1d2840;border:1px solid #2d3d5c;color:#fff;border-radius:8px;padding:4px 10px;font-size:15px}
+#taktBar{position:relative;height:14px;margin-top:5px;background:#1d2840;border-radius:7px;overflow:hidden}
+#taktFill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff8a1f,#ffb347);width:0}
+#taktTxt{position:absolute;inset:0;text-align:center;font-size:10px;line-height:14px;color:#fff;text-shadow:0 0 3px #000}
+#cvwrap{flex:1;min-height:0;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ro{position:absolute;left:8px;top:6px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#cfe0ff;background:rgba(10,16,26,.55);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre}
+#toast{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:22px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 2px 8px #000}
+#ctl{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#141c2a;border-top:1px solid #263247;touch-action:none}
+.b{background:#24334a;border:1px solid #3b4f6d;color:#fff;border-radius:12px;font-size:20px;min-height:46px;min-width:46px;padding:0;touch-action:none;font-family:inherit}
+.b small{display:block;font-size:9px;color:#9fb0cc;line-height:1}
+.b.on{background:#ff8a1f;border-color:#ffb347}
+.dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,46px);gap:4px}
+.ycol{display:flex;flex-direction:column;gap:6px}
+.ycol .b{width:76px;font-size:13px;min-height:50px}
+.side{display:flex;flex-direction:column;gap:6px;align-items:center}
+#weld{width:84px;height:84px;border-radius:50%;background:#c2410c;border:3px solid #fb923c;font-size:15px;font-weight:800;letter-spacing:.5px}
+#weld.on{background:#fde047;color:#7c2d12;border-color:#fff}
+#fine{font-size:12px;min-height:34px;padding:0 10px}
+.jg{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;flex:1;min-width:0}
+.jr{display:flex;align-items:center;gap:4px;background:#192339;border:1px solid #2a3a58;border-radius:10px;padding:2px 4px}
+.jr.sel{border-color:#ff8a1f}
+.jr .b{flex:0 0 34px;min-width:0;min-height:38px;font-size:20px}
+.jr span{flex:1;text-align:center;font-size:11px;color:#aab8d0;line-height:1.15}
+.jr span b{display:block;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+#ov{position:absolute;inset:0;background:rgba(7,11,18,.86);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto;z-index:5}
+#ov.show{display:flex}
+.card{background:#172033;border:1px solid #2d3d5c;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:100%;overflow:auto}
+.card h1{font-size:20px;margin:0 0 4px}.card h2{font-size:18px;margin:0 0 8px}
+.card p{margin:6px 0;color:#b9c6dd;font-size:14px;line-height:1.4}
+.card .sub{color:#7f90ae;font-size:12px}
+.lv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;background:#1d2a44;border:1px solid #2f4268;color:#fff;border-radius:12px;padding:10px 12px;font-family:inherit}
+.lv .n{font-size:20px;font-weight:800;color:#ff8a1f;width:22px}
+.lv .t{flex:1;font-size:14px;font-weight:600}.lv .t small{display:block;font-weight:400;color:#8ea0c0;font-size:11px;margin-top:2px}
+.lv .s{color:#ffd24a;letter-spacing:1px;font-size:14px}
+.big{display:block;width:100%;margin-top:10px;background:#ea580c;border:0;color:#fff;border-radius:12px;padding:13px;font-size:16px;font-weight:700;font-family:inherit}
+.big.alt{background:#2a3a58}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.stats div{background:#1d2840;border-radius:10px;padding:8px;font-size:12px;color:#8ea0c0}
+.stats b{display:block;font-size:17px;color:#fff;margin-top:2px}
+.stars{font-size:34px;color:#ffd24a;text-align:center;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="r1"><button class="ib" id="bMenu">☰</button><span id="tLvl">Robot</span><span id="tCar"></span><button class="ib" id="bSnd">🔊</button></div>
+    <div class="r2">
+      <div class="chip">⏱ cykl <b id="sCyc">0.0</b> s</div>
+      <div class="chip">śr. <b id="sAvg">–</b></div>
+      <div class="chip" id="cQ">kolejka <b id="sQ">0</b>/3</div>
+      <div class="chip" id="cQual">jakość <b id="sQual">100%</b></div>
+    </div>
+    <div id="taktBar"><div id="taktFill"></div><div id="taktTxt"></div></div>
+  </div>
+  <div id="cvwrap">
+    <canvas id="cv"></canvas>
+    <div id="ro"></div>
+    <div id="toast"></div>
+    <div id="ov"></div>
+  </div>
+  <div id="ctl"></div>
+</div>
+
+<script>
+'use strict';
+/* ====================== STAŁE I POZIOMY ====================== */
+// Jednostki świata: 1 j. = 10 mm (tylko na wyświetlaczu współrzędnych).
+const L1 = 110, L2 = 100, L3 = 55, H0 = 50;         // ramię, przedramię, narzędzie, wysokość barku
+const D2R = Math.PI / 180;
+const LIM = [[-170,170],[-25,115],[-155,15],[-180,180],[-115,115],[-720,720]].map(a => [a[0]*D2R, a[1]*D2R]);
+const JNAME = ['J1 podstawa','J2 bark','J3 łokieć','J4 obrót przedramienia','J5 nadgarstek','J6 obrót narzędzia'];
+const JSHORT = ['J1','J2','J3','J4','J5','J6'];
+const MAXQ = 3;                                       // ile aut w kolejce zatrzymuje linię
+const WELD_TIME = 0.7;                                // s trzymania w tolerancji
+const PROJ_X = 0.35, PROJ_Z = 0.45;                   // rzut ukośny: sx = x + .35y, sy = z + .45y
+
+// Strefy punktów na karoserii (jednostki świata, auto wyśrodkowane w x=0, y 105..195)
+const ZONES = {
+  roof : {x:[-32,38],  y:[118,182], z:85, n:[0,0,1]},
+  hood : {x:[-96,-80],y:[125,170], z:55, n:[0,0,1]},
+  trunk: {x:[85,105],  y:[120,180], z:57, n:[0,0,1]},
+  side : {x:[-70,70],  y:[105,105], z:[34,44], n:[0,-1,0]},
+};
+
+const LEVELS = [
+  {name:'Zgrzewanie punktowe', short:'Prawo/lewo + góra/dół', mode:'cart2', cars:4, takt:40, tol:11, n:3, zones:['roof','hood','trunk'], fixedY:150,
+   desc:'Sterujesz końcówką robota w prostych osiach: ◀ ▶ (X) oraz ▲ ▼ (Z, góra/dół). Najedź na punkt i przytrzymaj <b>ZGRZEJ</b>, aż pasek się wypełni. Punkty możesz zgrzewać w dowolnej kolejności.'},
+  {name:'Pełne XYZ', short:'Doszła oś Y (przód/tył)', mode:'cart3', cars:5, takt:45, tol:9, n:4, zones:['roof','hood','trunk'],
+   desc:'Teraz punkty leżą też „w głąb” karoserii. Dodatkowa oś <b>Y</b> przesuwa narzędzie bliżej / dalej. Mały widok z góry (prawy górny róg) pomoże trafić.'},
+  {name:'Osie osobno (J1–J6)', short:'Każda oś robota z osobna', mode:'joint', cars:5, takt:75, tol:9, n:4, zones:['roof','hood','side','side'],
+   desc:'Koniec ze współrzędnymi: sterujesz <b>każdą osią osobno</b>. J1 obraca całego robota, J2 i J3 to ramię, J5 pochyla nadgarstek. Są też punkty na boku karoserii. Wystarczy trafić końcówką w punkt.'},
+  {name:'Prostopadle do blachy', short:'Liczy się też kąt narzędzia', mode:'joint', cars:5, takt:90, tol:9, angTol:16, orient:true, n:4, zones:['roof','roof','side','side'],
+   desc:'Elektrody muszą dojść <b>prostopadle</b> do blachy. Strzałka przy punkcie pokazuje, z której strony. Na boku narzędzie ma patrzeć w bok – przyda się J4 (obrót przedramienia) i J5.'},
+  {name:'Szybki takt', short:'Więcej punktów, ciasna tolerancja', mode:'joint', cars:6, takt:85, tol:7, angTol:12, orient:true, n:5, zones:['roof','hood','trunk','side','side'],
+   desc:'Pełna linia: 5 punktów na auto, mniejsza tolerancja, krótszy takt. Planuj trasę – kolejność zgrzewania ma znaczenie dla czasu cyklu.'},
+];
+
+/* ====================== MATEMATYKA ====================== */
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const lerp = (a,b,t) => a + (b-a)*t;
+const add = (a,b) => [a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul = (a,k) => [a[0]*k,a[1]*k,a[2]*k];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const rnd = (a,b) => a + Math.random()*(b-a);
+
+function fk(q){
+  const c1 = Math.cos(q[0]), s1 = Math.sin(q[0]);
+  const u = [c1,s1,0], b = [-s1,c1,0], z = [0,0,1];
+  const S = [0,0,H0];
+  const a2 = q[1], phi = q[1]+q[2];
+  const E = add(S, add(mul(u, L1*Math.cos(a2)), mul(z, L1*Math.sin(a2))));
+  const d2 = add(mul(u, Math.cos(phi)), mul(z, Math.sin(phi)));
+  const W = add(E, mul(d2, L2));
+  const n = add(mul(u, -Math.sin(phi)), mul(z, Math.cos(phi)));
+  const p = add(mul(n, Math.cos(q[3])), mul(b, Math.sin(q[3])));
+  const d3 = add(mul(d2, Math.cos(q[4])), mul(p, Math.sin(q[4])));
+  const T = add(W, mul(d3, L3));
+  const e = add(mul(d2, -Math.sin(q[4])), mul(p, Math.cos(q[4])));
+  const f = cross(d3, e);
+  const r6 = add(mul(e, Math.cos(q[5])), mul(f, Math.sin(q[5])));
+  return {S,E,W,T,d3,r6};
+}
+function inLimits(q){ for(let i=0;i<6;i++) if(q[i] < LIM[i][0]-1e-6 || q[i] > LIM[i][1]+1e-6) return false; return true; }
+
+// Kinematyka odwrotna: końcówka w (x,y,z), narzędzie skierowane w dół (współrzędne kartezjańskie).
+function ikDown(x,y,z,q6){
+  const wz = z + L3, r = Math.hypot(x,y), dz = wz - H0;
+  if(r < 25) return null;
+  const d = Math.hypot(r,dz);
+  if(d > L1+L2-1 || d < Math.abs(L1-L2)+1) return null;
+  const base = Math.atan2(dz,r);
+  const k = Math.acos(clamp((L1*L1 + d*d - L2*L2)/(2*L1*d),-1,1));
+  const a2 = base + k;
+  const inner = Math.acos(clamp((L1*L1 + L2*L2 - d*d)/(2*L1*L2),-1,1));
+  const a3 = -(Math.PI - inner);
+  const q = [Math.atan2(y,x), a2, a3, 0, -Math.PI/2 - (a2+a3), q6||0];
+  return inLimits(q) ? q : null;
+}
+
+/* ====================== DŹWIĘK ====================== */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, muted = false, buzzOsc = null, buzzGain = null;
+function audioInit(){
+  if(!AC) return;
+  if(!ac){ try{ ac = new AC(); }catch(e){ ac = null; } }
+  if(ac && ac.state === 'suspended') ac.resume();
+}
+function beep(f,d,type,v){
+  if(!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(v || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+}
+function setBuzz(on){
+  if(!ac) return;
+  if(on && !muted){
+    if(!buzzOsc){
+      buzzOsc = ac.createOscillator(); buzzGain = ac.createGain();
+      buzzOsc.type = 'sawtooth'; buzzOsc.frequency.value = 95; buzzGain.gain.value = .035;
+      buzzOsc.connect(buzzGain); buzzGain.connect(ac.destination); buzzOsc.start();
+    }
+  } else if(buzzOsc){ try{ buzzOsc.stop(); }catch(e){} buzzOsc = null; }
+}
+
+/* ====================== STAN GRY ====================== */
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const held = new Set();
+let G = null, W = 300, H = 300, dpr = 1, cam = {S:1,cx:0,cy:0};
+let save = {stars:{}, best:{}};
+try{ const s = JSON.parse(localStorage.getItem('robotSim.v1')); if(s) save = s; }catch(e){}
+function persist(){ try{ localStorage.setItem('robotSim.v1', JSON.stringify(save)); }catch(e){} }
+
+function genPoints(L){
+  const pts = [];
+  let guard = 0;
+  while(pts.length < L.n && guard++ < 500){
+    const zn = ZONES[L.zones[(pts.length + guard) % L.zones.length]];
+    const rng = r => Array.isArray(r) ? rnd(r[0], r[1]) : r;
+    const p = {x:rng(zn.x), y:L.fixedY || rng(zn.y), z:rng(zn.z), n:zn.n, done:false};
+    if(pts.some(o => Math.hypot(o.x-p.x, o.y-p.y, o.z-p.z) < 30)) continue;
+    if(zn.n[2] === 1 && !ikDown(p.x,p.y,p.z)) continue;   // punkt od góry: narzędzie w dół musi dać się osiągnąć
+    pts.push(p);
+  }
+  return pts;
+}
+
+function startLevel(li){
+  const L = LEVELS[li];
+  const q0 = ikDown(0, 150, 125, 0);
+  G = {li, L, state:'play', t:0, spawned:0, spawnT:0, finished:0, cars:[], cycles:[], cycleT:0, work:null,
+       attempts:0, misses:0, welding:false, prog:0, pressMiss:false, locked:false, sparks:[], zoom:0, belt:0,
+       q:q0.slice(), fine:false, sel:0, endT:0, flash:0, toastT:0, nid:0};
+  G.fkc = fk(G.q);
+  showOv(null);
+  buildControls();
+  setBuzz(false);
+}
+function startDemo(){
+  G = {state:'demo', li:0, L:LEVELS[0], t:0, spawnT:0, cars:[], sparks:[], zoom:0, belt:0, nid:0, q:ikDown(0,150,125,0), fine:false, sel:0, welding:false, prog:0, work:null, attempts:0, misses:0, finished:0, cycles:[], cycleT:0, spawned:0, flash:0, toastT:0};
+  G.fkc = fk(G.q);
+  $('#ctl').innerHTML = ''; $('#tLvl').textContent = 'Symulator robota';
+}
+function spawnCar(){
+  const waiting = G.cars.filter(c => c.state === 'wait').length;
+  const c = {id:++G.nid, x:(G.spawned <= 1 ? 650 : 1150) + waiting*280, tx:300, state:G.state === 'demo' ? 'leave' : 'wait', pts:G.state === 'demo' ? [] : genPoints(G.L), marks:[], hue:G.nid};
+  G.cars.push(c);
+}
+
+/* ====================== LOGIKA ====================== */
+function jogSpeed(){ return G.fine; }
+function applyInput(dt){
+  const L = G.L, fine = G.fine;
+  if(L.mode === 'joint'){
+    const sp = (fine ? 12 : 55) * D2R * dt;
+    for(let i = 0; i < 6; i++){
+      let d = (held.has('j'+(i+1)+'+') ? 1 : 0) - (held.has('j'+(i+1)+'-') ? 1 : 0);
+      if(d){ G.q[i] = clamp(G.q[i] + d*sp, LIM[i][0], LIM[i][1]); G.sel = i; }
+    }
+    G.fkc = fk(G.q);
+  } else {
+    const sp = (fine ? 28 : 110) * dt;
+    const d = [(held.has('x+')?1:0)-(held.has('x-')?1:0), (held.has('y+')?1:0)-(held.has('y-')?1:0), (held.has('z+')?1:0)-(held.has('z-')?1:0)];
+    if(L.mode === 'cart2') d[1] = 0;
+    let T = G.fkc.T.slice();
+    for(let ax = 0; ax < 3; ax++){
+      if(!d[ax]) continue;
+      const c = T.slice(); c[ax] += d[ax]*sp;
+      const q = ikDown(c[0],c[1],c[2],G.q[5]);
+      if(q){ T = c; G.q = q; }
+    }
+    G.fkc = fk(G.q);
+  }
+}
+
+function candidate(){
+  const car = G.work; if(!car) return null;
+  const T = G.fkc.T; let best = null;
+  for(const p of car.pts){
+    if(p.done) continue;
+    const dist = Math.hypot(T[0]-(p.x+car.x), T[1]-p.y, T[2]-p.z);
+    if(!best || dist < best.dist) best = {p, dist};
+  }
+  if(!best) return null;
+  best.ang = G.L.orient ? Math.acos(clamp(dot(G.fkc.d3, mul(best.p.n,-1)),-1,1))/D2R : 0;
+  best.ok = best.dist <= G.L.tol && (!G.L.orient || best.ang <= G.L.angTol);
+  return best;
+}
+function toast(txt,col){
+  const t = $('#toast'); t.textContent = txt; t.style.color = col || '#fff'; t.style.opacity = 1; G.toastT = 0.9;
+}
+function addMiss(){
+  G.misses++; G.pressMiss = true; G.prog = 0; G.flash = .35;
+  const car = G.work;
+  if(car) car.marks.push({x:G.fkc.T[0]-car.x, y:G.fkc.T[1], z:G.fkc.T[2]});
+  beep(150,.25,'square',.06); toast('Pudło!','#ff6b5e');
+}
+function weldPress(){
+  if(!G || G.state !== 'play' || !G.work) return;
+  G.welding = true; G.prog = 0; G.pressMiss = false; G.locked = false; G.attempts++;
+  const c = candidate();
+  if(!c || !c.ok) addMiss();
+}
+function weldRelease(){
+  if(!G || !G.welding) return;
+  if(!G.pressMiss && !G.locked && G.prog > 0.05 && G.prog < 1){ addMiss(); }
+  G.welding = false; G.prog = 0; setBuzz(false);
+}
+
+function update(dt){
+  if(!G) return;
+  G.t += dt; G.belt += 0;
+  if(G.flash > 0) G.flash -= dt;
+  if(G.toastT > 0){ G.toastT -= dt; if(G.toastT <= 0) $('#toast').style.opacity = 0; }
+
+  // spawn aut
+  if(G.state === 'demo'){
+    G.spawnT -= dt; if(G.spawnT <= 0){ spawnCar(); G.spawnT = 3.2; }
+  } else if(G.state === 'play' && G.spawned < G.L.cars){
+    G.spawnT -= dt;
+    if(G.spawnT <= 0){ spawnCar(); G.spawned++; G.spawnT = G.L.takt; }
+  }
+
+  // stacja
+  if(G.state === 'play'){
+    const st = G.cars.find(c => c.state === 'arrive' || c.state === 'work');
+    if(!st){ const nx = G.cars.find(c => c.state === 'wait'); if(nx) nx.state = 'arrive'; }
+    let slot = 0;
+    for(const c of G.cars){
+      if(c.state === 'wait'){ c.tx = 300 + 280*slot++; }
+      else if(c.state === 'arrive' || c.state === 'work') c.tx = 0;
+      else c.tx = -1500;
+    }
+  } else {
+    for(const c of G.cars) c.tx = -1500;
+  }
+  let moving = false;
+  for(const c of G.cars){
+    const d = c.tx - c.x;
+    if(Math.abs(d) > 0.05){
+      const sp = c.state === 'arrive' ? clamp(Math.abs(d)*2.2, 35, 230) : (c.state === 'leave' ? 260 : 230);
+      c.x += Math.sign(d)*Math.min(Math.abs(d), sp*dt); moving = true;
+    }
+    if(c.state === 'arrive' && Math.abs(c.x - c.tx) < 0.3){ c.x = 0; c.state = 'work'; G.work = c; G.cycleT = 0; }
+  }
+  if(moving) G.belt = (G.belt + 220*dt) % 40;
+  G.cars = G.cars.filter(c => c.x > -1450);
+
+  const zt = (G.state === 'play' && G.work) ? 1 : 0;
+  G.zoom += (zt - G.zoom) * Math.min(1, dt*2.6);
+
+  if(G.state === 'demo'){
+    G.q[0] = Math.PI/2 + Math.sin(G.t*.6)*.35; G.fkc = fk(G.q);
+  }
+  if(G.state !== 'play' && G.state !== 'ending'){ stepSparks(dt); return; }
+
+  applyInput(dt);
+
+  if(G.state === 'play'){
+    if(G.work) G.cycleT += dt;
+    // zgrzewanie
+    if(G.welding && G.work){
+      const c = candidate();
+      if(!G.pressMiss && !G.locked){
+        if(c && c.ok){
+          G.prog += dt/WELD_TIME;
+          const T = G.fkc.T;
+          for(let i = 0; i < 3; i++) G.sparks.push({p:[T[0],T[1],T[2]], v:[rnd(-60,60), rnd(-60,60), rnd(20,120)], life:rnd(.25,.6)});
+          setBuzz(true);
+          if(G.prog >= 1){
+            c.p.done = true; G.prog = 0; G.locked = true; setBuzz(false);
+            beep(880,.18,'triangle',.1); toast('Zgrzane ✓','#5ee08a');
+            if(G.work.pts.every(p => p.done)) finishCar();
+          }
+        } else { setBuzz(false); addMiss(); }
+      }
+    }
+    // linia stanęła?
+    if(G.cars.filter(c => c.state === 'wait').length >= MAXQ){ endLevel(false); }
+  } else if(G.state === 'ending'){
+    G.endT -= dt; if(G.endT <= 0) endLevel(true);
+  }
+  stepSparks(dt);
+}
+function stepSparks(dt){
+  for(const s of G.sparks){ s.p = add(s.p, mul(s.v, dt)); s.v[2] -= 260*dt; s.life -= dt; }
+  G.sparks = G.sparks.filter(s => s.life > 0);
+}
+function finishCar(){
+  const c = G.work;
+  c.state = 'leave'; G.work = null; G.finished++; G.cycles.push(G.cycleT);
+  G.welding = false; setBuzz(false);
+  beep(660,.12,'triangle',.08); setTimeout(() => beep(990,.2,'triangle',.08), 120);
+  toast('Auto gotowe! ' + G.cycleT.toFixed(1) + ' s', '#ffd24a');
+  if(G.finished >= G.L.cars){ G.state = 'ending'; G.endT = 1.6; }
+}
+function calc(){
+  const avg = G.cycles.length ? G.cycles.reduce((a,b) => a+b, 0)/G.cycles.length : 0;
+  const best = G.cycles.length ? Math.min(...G.cycles) : 0;
+  const qual = G.attempts ? Math.round(100*(G.attempts - G.misses)/G.attempts) : 100;
+  return {avg, best, qual};
+}
+function endLevel(ok){
+  if(G.state === 'over' || G.state === 'done') return;
+  G.state = ok ? 'done' : 'over'; setBuzz(false); held.clear();
+  const s = calc(), L = G.L;
+  let stars = 0;
+  if(ok){ stars = 1; if(s.avg <= L.takt) stars = 2; if(s.avg <= L.takt*.7 && s.qual >= 90) stars = 3; }
+  if(ok){
+    save.stars[G.li] = Math.max(save.stars[G.li] || 0, stars);
+    if(!save.best[G.li] || s.avg < save.best[G.li]) save.best[G.li] = +s.avg.toFixed(1);
+    persist();
+  }
+  const last = G.li >= LEVELS.length - 1;
+  showOv(`<div class="card">
+    <h2>${ok ? 'Poziom zaliczony!' : '🛑 Linia stanęła'}</h2>
+    ${ok ? `<div class="stars">${'★'.repeat(stars)}<span style="color:#38465f">${'★'.repeat(3-stars)}</span></div>` : '<p>Za długa kolejka aut przed stanowiskiem. Robot nie wyrabia się z taktem.</p>'}
+    <div class="stats">
+      <div>Auta gotowe<b>${G.finished}/${L.cars}</b></div>
+      <div>Śr. czas cyklu<b>${G.cycles.length ? s.avg.toFixed(1) + ' s' : '–'}</b></div>
+      <div>Takt (cel)<b>${L.takt} s</b></div>
+      <div>Najlepszy cykl<b>${G.cycles.length ? s.best.toFixed(1) + ' s' : '–'}</b></div>
+      <div>Jakość zgrzein<b>${s.qual}%</b></div>
+      <div>Pudła<b>${G.misses}</b></div>
+    </div>
+    ${ok ? `<p class="sub">★★ = średni cykl ≤ takt · ★★★ = cykl ≤ 70% taktu i jakość ≥ 90%</p>` : ''}
+    ${ok && !last ? `<button class="big" id="nx">Następny poziom ▶</button>` : ''}
+    <button class="big ${ok && !last ? 'alt' : ''}" id="rt">Zagraj jeszcze raz</button>
+    <button class="big alt" id="mn">Menu</button></div>`);
+  const nx = $('#nx'); if(nx) nx.onclick = () => briefing(G.li + 1);
+  $('#rt').onclick = () => startLevel(G.li);
+  $('#mn').onclick = menu;
+}
+
+/* ====================== UI ====================== */
+function showOv(html){
+  const ov = $('#ov');
+  if(html){ ov.innerHTML = html; ov.classList.add('show'); } else { ov.classList.remove('show'); ov.innerHTML = ''; }
+}
+function menu(){
+  held.clear(); setBuzz(false);
+  startDemo();
+  const rows = LEVELS.map((L,i) => {
+    const st = save.stars[i] || 0;
+    return `<button class="lv" data-i="${i}"><span class="n">${i+1}</span><span class="t">${L.name}<small>${L.short} · ${L.cars} aut · takt ${L.takt} s${save.best[i] ? ' · rekord śr. ' + save.best[i] + ' s' : ''}</small></span><span class="s">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`;
+  }).join('');
+  showOv(`<div class="card"><h1>🤖 Symulator robota przemysłowego</h1>
+    <p class="sub">Wersja testowa · robot 6-osiowy, zgrzewarka punktowa</p>
+    <p>Karoserie jadą linią, a Ty prowadzisz robota po punktach zgrzewania. Pilnuj <b>taktu</b> – jeśli auta się spiętrzą, linia stanie.</p>${rows}</div>`);
+  document.querySelectorAll('.lv').forEach(b => b.onclick = () => { audioInit(); briefing(+b.dataset.i); });
+}
+function briefing(i){
+  const L = LEVELS[i];
+  const kb = L.mode === 'joint' ? 'Klawiatura: 1–6 wybór osi, ←/→ ruch, spacja = zgrzej.' : 'Klawiatura: strzałki, ' + (L.mode === 'cart3' ? 'W/S = oś Y, ' : '') + 'spacja = zgrzej.';
+  startDemo();
+  showOv(`<div class="card"><p class="sub">Poziom ${i+1}</p><h2>${L.name}</h2>
+    <p>${L.desc}</p>
+    <div class="stats"><div>Auta do zrobienia<b>${L.cars}</b></div><div>Takt (nowe auto co)<b>${L.takt} s</b></div><div>Punktów na auto<b>${L.n}</b></div><div>Narzędzie<b>Zgrzewarka</b></div></div>
+    <p class="sub">${kb} Przycisk 🐢 zwalnia ruch do precyzyjnego dojazdu.</p>
+    <button class="big" id="go">Start</button><button class="big alt" id="bk">Wróć</button></div>`);
+  $('#go').onclick = () => { audioInit(); startLevel(i); };
+  $('#bk').onclick = menu;
+}
+
+function hold(b, act){
+  const down = e => {
+    e.preventDefault(); audioInit();
+    if(held.has(act)) return;
+    held.add(act); b.classList.add('on');
+    try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    if(act === 'weld') weldPress();
+  };
+  const up = () => {
+    if(!held.has(act)) return;
+    held.delete(act); b.classList.remove('on');
+    if(act === 'weld') weldRelease();
+  };
+  b.addEventListener('pointerdown', down);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => b.addEventListener(ev, up));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+function mkBtn(html, act, cls){
+  const b = document.createElement('button'); b.className = 'b ' + (cls || ''); b.innerHTML = html; hold(b, act); return b;
+}
+function buildControls(){
+  const el = $('#ctl'); el.innerHTML = '';
+  const L = G.L;
+  const weld = mkBtn('ZGRZEJ', 'weld'); weld.id = 'weld';
+  const fine = document.createElement('button'); fine.className = 'b'; fine.id = 'fine'; fine.textContent = '🐇 szybko';
+  fine.onclick = () => { G.fine = !G.fine; fine.textContent = G.fine ? '🐢 precyzja' : '🐇 szybko'; };
+  const side = document.createElement('div'); side.className = 'side'; side.append(weld, fine);
+  if(L.mode === 'joint'){
+    const g = document.createElement('div'); g.className = 'jg';
+    for(let i = 0; i < 6; i++){
+      const r = document.createElement('div'); r.className = 'jr'; r.id = 'jr' + i;
+      const sp = document.createElement('span'); sp.innerHTML = JSHORT[i] + '<b id="ja' + i + '">0°</b>';
+      r.append(mkBtn('−', 'j' + (i+1) + '-'), sp, mkBtn('+', 'j' + (i+1) + '+'));
+      g.append(r);
+    }
+    el.append(g, side);
+  } else {
+    const d = document.createElement('div'); d.className = 'dpad';
+    const cells = [null, mkBtn('▲<small>góra Z</small>','z+'), null, mkBtn('◀<small>lewo X</small>','x-'), null, mkBtn('▶<small>prawo X</small>','x+'), null, mkBtn('▼<small>dół Z</small>','z-'), null];
+    cells.forEach(c => d.append(c || document.createElement('div')));
+    el.append(d);
+    if(L.mode === 'cart3'){
+      const y = document.createElement('div'); y.className = 'ycol';
+      y.append(mkBtn('↗ dalej<small>oś Y +</small>','y+'), mkBtn('↙ bliżej<small>oś Y −</small>','y-'));
+      el.append(y);
+    }
+    el.append(side);
+  }
+  $('#tLvl').textContent = 'Poz. ' + (G.li+1) + ': ' + L.name;
+}
+
+/* klawiatura */
+const keyAct = {};
+addEventListener('keydown', e => {
+  if(!G || G.state !== 'play' || e.repeat || keyAct[e.code]) { if(G && G.state === 'play') e.preventDefault(); return; }
+  let act = null; const k = e.code, joint = G.L.mode === 'joint';
+  if(k === 'Space') act = 'weld';
+  else if(/^Digit[1-6]$/.test(k) && joint){ G.sel = +k.slice(5) - 1; return; }
+  else if(joint){ if(k === 'ArrowRight' || k === 'KeyD') act = 'j' + (G.sel+1) + '+'; else if(k === 'ArrowLeft' || k === 'KeyA') act = 'j' + (G.sel+1) + '-'; }
+  else {
+    act = {ArrowRight:'x+',ArrowLeft:'x-',ArrowUp:'z+',ArrowDown:'z-',KeyD:'x+',KeyA:'x-',KeyW:'y+',KeyS:'y-'}[k] || null;
+  }
+  if(!act) return;
+  e.preventDefault(); audioInit(); keyAct[k] = act; held.add(act);
+  if(act === 'weld') weldPress();
+});
+addEventListener('keyup', e => {
+  const act = keyAct[e.code]; if(!act) return;
+  delete keyAct[e.code]; held.delete(act); if(act === 'weld') weldRelease();
+});
+$('#bMenu').onclick = menu;
+$('#bSnd').onclick = () => { muted = !muted; $('#bSnd').textContent = muted ? '🔇' : '🔊'; if(muted) setBuzz(false); audioInit(); };
+
+/* ====================== RYSOWANIE ====================== */
+function resize(){
+  const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+}
+new ResizeObserver(resize).observe(cv); resize();
+
+function P(x,y,z){ return [W/2 + (x + PROJ_X*y - cam.cx)*cam.S, H/2 - (z + PROJ_Z*y - cam.cy)*cam.S]; }
+function setCam(){
+  const t = G ? G.zoom : 0, e = t*t*(3 - 2*t);
+  const vw = lerp(1000, 330, e), vh = lerp(540, 250, e);
+  cam.S = Math.min(W/vw, H/vh); cam.cx = lerp(0, 40, e); cam.cy = lerp(100, 105, e);
+}
+function poly(pts, fill, stroke, lw){
+  ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath();
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+function floorTx(fn){
+  const o = P(0,0,0); ctx.save();
+  ctx.transform(cam.S, 0, cam.S*PROJ_X, -cam.S*PROJ_Z, o[0], o[1]); fn(); ctx.restore();
+}
+function capsule(a,b,w,col){
+  const pa = P(a[0],a[1],a[2]), pb = P(b[0],b[1],b[2]);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#7a3a0a'; ctx.lineWidth = w*cam.S + 3; ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w*cam.S; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = Math.max(1.5, w*cam.S*.22); ctx.stroke();
+}
+function joint(p, r){
+  const s = P(p[0],p[1],p[2]);
+  ctx.beginPath(); ctx.arc(s[0],s[1], r*cam.S, 0, 7); ctx.fillStyle = '#3b4658'; ctx.fill();
+  ctx.strokeStyle = '#1b2230'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(s[0],s[1], r*cam.S*.4, 0, 7); ctx.fillStyle = '#8b97ab'; ctx.fill();
+}
+
+const CAR = [[-118,22],[118,22],[118,50],[102,56],[75,58],[48,85],[-42,85],[-72,58],[-108,54],[-118,48]];
+const CY0 = 105, CY1 = 195;
+function drawCar(c){
+  const ox = c.x;
+  // płoza
+  poly([P(ox-128,100,12),P(ox+128,100,12),P(ox+128,100,22),P(ox-128,100,22)], '#475264', '#262e3c');
+  poly([P(ox+128,100,12),P(ox+128,200,12),P(ox+128,200,22),P(ox+128,100,22)], '#3a4454', '#262e3c');
+  // krawędzie widoczne (rzut ukośny)
+  const n = CAR.length;
+  for(let i = 0; i < n; i++){
+    const a = CAR[i], b = CAR[(i+1)%n];
+    const dx = b[0]-a[0], dz = b[1]-a[1], len = Math.hypot(dx,dz);
+    const nx = dz/len, nz = -dx/len;
+    if(PROJ_X*nx + PROJ_Z*nz > 0.001){
+      const shade = nz > .5 ? '#c3cfdd' : (nx > 0 ? '#8e9db1' : '#a3b1c4');
+      poly([P(ox+a[0],CY0,a[1]),P(ox+b[0],CY0,b[1]),P(ox+b[0],CY1,b[1]),P(ox+a[0],CY1,a[1])], shade, '#5c6b80');
+    }
+  }
+  // burta bliższa
+  poly(CAR.map(p => P(ox+p[0],CY0,p[1])), '#9fb0c4', '#5c6b80', 1.5);
+  // szyby
+  poly([[-66,60],[-40,82],[44,82],[70,60]].map(p => P(ox+p[0],CY0,p[1])), '#24324a', '#3d4f6b');
+  const m1 = P(ox+2,CY0,60), m2 = P(ox+2,CY0,82); ctx.strokeStyle = '#7e8ea5'; ctx.lineWidth = 2*cam.S; ctx.beginPath(); ctx.moveTo(m1[0],m1[1]); ctx.lineTo(m2[0],m2[1]); ctx.stroke();
+  // linia przetłoczenia
+  const l1 = P(ox-112,CY0,40), l2 = P(ox+112,CY0,40); ctx.strokeStyle = 'rgba(40,55,80,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(l1[0],l1[1]); ctx.lineTo(l2[0],l2[1]); ctx.stroke();
+  // ślady po zgrzewaniu
+  for(const m of c.marks){ const s = P(ox+m.x,m.y,m.z); ctx.fillStyle = 'rgba(30,20,10,.85)'; ctx.beginPath(); ctx.arc(s[0],s[1],3.2*cam.S,0,7); ctx.fill(); }
+  for(const p of c.pts){ if(!p.done) continue; const s = P(ox+p.x,p.y,p.z);
+    ctx.fillStyle = '#e8c15a'; ctx.beginPath(); ctx.arc(s[0],s[1],3.4*cam.S,0,7); ctx.fill(); ctx.strokeStyle = '#7a5d12'; ctx.lineWidth = 1; ctx.stroke(); }
+}
+
+function drawScene(){
+  setCam();
+  const S = cam.S;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1a2434'); g.addColorStop(1,'#2a3649');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // podłoga
+  poly([P(-2500,-90,0),P(2500,-90,0),P(2500,300,0),P(-2500,300,0)], '#303c50');
+  floorTx(() => {
+    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1/S;
+    for(let x = -2400; x <= 2400; x += 80){ ctx.beginPath(); ctx.moveTo(x,-90); ctx.lineTo(x,300); ctx.stroke(); }
+    for(let y = -80; y <= 300; y += 40){ ctx.beginPath(); ctx.moveTo(-2500,y); ctx.lineTo(2500,y); ctx.stroke(); }
+    // strefa bezpieczeństwa robota
+    ctx.setLineDash([10,8]); ctx.strokeStyle = '#e6b800'; ctx.lineWidth = 3/S;
+    ctx.beginPath(); ctx.arc(0,0,58,0,7); ctx.stroke(); ctx.setLineDash([]);
+  });
+  // przenośnik
+  poly([P(-2500,100,0),P(2500,100,0),P(2500,100,12),P(-2500,100,12)], '#2c3442');
+  poly([P(-2500,100,12),P(2500,100,12),P(2500,200,12),P(-2500,200,12)], '#3a4456');
+  const off = G ? G.belt : 0;
+  ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2;
+  for(let x = -2500 + off; x < 2500; x += 40){ const a = P(x,100,12), b = P(x,200,12); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+  poly([P(-2500,100,12),P(2500,100,12),P(2500,100,9),P(-2500,100,9)], '#e6b800');
+  if(!G) return;
+  for(const c of G.cars) drawCar(c);
+  drawRobot();
+  drawPoints();
+  drawSparks();
+  if(G.state !== 'demo' && G.L.mode !== 'cart2') drawTop();
+  if(G.flash > 0){ ctx.fillStyle = `rgba(255,60,40,${G.flash*.5})`; ctx.fillRect(0,0,W,H); }
+}
+
+function drawRobot(){
+  const f = G.fkc, S = cam.S;
+  // cień
+  floorTx(() => {
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineCap = 'round'; ctx.lineWidth = 12/S;
+    ctx.beginPath(); ctx.moveTo(0,0); [f.S,f.E,f.W,f.T].forEach(p => ctx.lineTo(p[0],p[1])); ctx.stroke();
+    ctx.fillStyle = '#222b3a'; ctx.beginPath(); ctx.arc(0,0,34,0,7); ctx.fill();
+    ctx.strokeStyle = '#46546b'; ctx.lineWidth = 2/S; ctx.stroke();
+  });
+  // kolumna
+  capsule([0,0,6],[0,0,H0],30,'#e8661a');
+  capsule(f.S,f.E,22,'#ff7a1f');
+  capsule(f.E,f.W,17,'#ff8a2e');
+  joint(f.S,15); joint(f.E,12);
+  capsule(f.W,add(f.W,mul(f.d3,L3*.45)),11,'#f1892d');
+  joint(f.W,9);
+  // narzędzie – zgrzewarka: korpus + dwie elektrody
+  const base = add(f.W, mul(f.d3,L3*.45));
+  const neck = add(f.W, mul(f.d3,L3*.7));
+  const pb = P(base[0],base[1],base[2]);
+  capsule(base, neck, 8, '#aab4c4');
+  const j1 = add(neck, mul(f.r6, 9)), j2 = add(neck, mul(f.r6,-9));
+  const t1 = add(j1, mul(f.d3, L3*.3)), t2 = add(j2, mul(f.d3, L3*.3));
+  ctx.lineCap = 'round';
+  [[neck,j1],[neck,j2]].forEach(s => { const a = P(...s[0]), b = P(...s[1]); ctx.strokeStyle = '#5b6678'; ctx.lineWidth = 4*cam.S; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); });
+  [[j1,t1],[j2,t2]].forEach(s => { const a = P(...s[0]), b = P(...s[1]); ctx.strokeStyle = '#cfd6e2'; ctx.lineWidth = 3.4*cam.S; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); });
+  // punkt TCP
+  const tp = P(f.T[0],f.T[1],f.T[2]);
+  const cand = G.work ? candidate() : null;
+  const ok = cand && cand.ok;
+  ctx.strokeStyle = ok ? '#5ee08a' : '#ffffff'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(tp[0]-9,tp[1]); ctx.lineTo(tp[0]+9,tp[1]); ctx.moveTo(tp[0],tp[1]-9); ctx.lineTo(tp[0],tp[1]+9); ctx.stroke();
+  ctx.beginPath(); ctx.arc(tp[0],tp[1],4,0,7); ctx.stroke();
+}
+
+function drawPoints(){
+  const car = G.work; if(!car || G.state !== 'play') return;
+  const cand = candidate(), S = cam.S, L = G.L, t = G.t;
+  for(const p of car.pts){
+    const s = P(car.x+p.x, p.y, p.z);
+    if(p.done) continue;
+    const isC = cand && cand.p === p;
+    const col = isC && cand.ok ? '#5ee08a' : (isC && cand.dist <= L.tol*2.2 ? '#ffd24a' : '#4fd1ff');
+    const pulse = 1 + .12*Math.sin(t*6);
+    // strzałka kierunku narzędzia
+    if(L.orient){
+      const a = P(car.x+p.x+p.n[0]*34, p.y+p.n[1]*34, p.z+p.n[2]*34);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = .75;
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(s[0],s[1]); ctx.stroke();
+      const ang = Math.atan2(s[1]-a[1], s[0]-a[0]);
+      ctx.beginPath(); ctx.moveTo(s[0],s[1]); ctx.lineTo(s[0]-8*Math.cos(ang-.45), s[1]-8*Math.sin(ang-.45)); ctx.lineTo(s[0]-8*Math.cos(ang+.45), s[1]-8*Math.sin(ang+.45)); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(s[0],s[1], L.tol*S*pulse, 0, 7); ctx.stroke();
+    ctx.fillStyle = col; ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(s[0],s[1], L.tol*S*pulse, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s[0],s[1],2,0,7); ctx.fill();
+    if(isC && G.welding && !G.pressMiss && G.prog > 0){
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(s[0],s[1], L.tol*S + 6, -Math.PI/2, -Math.PI/2 + G.prog*Math.PI*2); ctx.stroke();
+    }
+  }
+}
+function drawSparks(){
+  ctx.lineCap = 'round';
+  for(const s of G.sparks){
+    const a = P(s.p[0],s.p[1],s.p[2]), b = P(s.p[0]-s.v[0]*.03, s.p[1]-s.v[1]*.03, s.p[2]-s.v[2]*.03);
+    ctx.strokeStyle = `rgba(255,${180 + Math.random()*60|0},60,${clamp(s.life*3,0,1)})`; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+  }
+  if(G.welding && G.work && !G.pressMiss && G.prog > 0){
+    const t = P(G.fkc.T[0],G.fkc.T[1],G.fkc.T[2]);
+    const gr = ctx.createRadialGradient(t[0],t[1],0,t[0],t[1],26); gr.addColorStop(0,'rgba(255,255,220,.95)'); gr.addColorStop(1,'rgba(255,160,40,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(t[0],t[1],26,0,7); ctx.fill();
+  }
+}
+// mały widok z góry (X–Y)
+function drawTop(){
+  const w = Math.min(112, W*.3), h = w*.95, x0 = W - w - 8, y0 = 8;
+  const sx = w/300, X = x => x0 + w/2 + x*sx, Y = y => y0 + h - 6 - (y + 15)*(h-12)/255;
+  ctx.save(); ctx.globalAlpha = .93;
+  ctx.fillStyle = '#0f1724'; ctx.strokeStyle = '#3b4f6d'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.rect(x0,y0,w,h); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(x0,y0,w,h); ctx.clip();
+  ctx.fillStyle = '#2a3446'; ctx.fillRect(x0, Y(200), w, Y(100)-Y(200));
+  for(const c of G.cars){ ctx.fillStyle = '#7f90a8'; ctx.fillRect(X(c.x-118), Y(195), 236*sx, Y(105)-Y(195)); }
+  const car = G.work;
+  if(car) for(const p of car.pts){
+    ctx.beginPath(); ctx.arc(X(car.x+p.x), Y(p.y), p.done ? 2.5 : 3.2, 0, 7); ctx.fillStyle = p.done ? '#e8c15a' : '#4fd1ff'; ctx.fill();
+  }
+  const f = G.fkc, pts = [[0,0],f.S,f.E,f.W,f.T];
+  ctx.strokeStyle = '#ff8a1f'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(X(p[0]),Y(p[1])) : ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(f.T[0]),Y(f.T[1]),3,0,7); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#7f90ae'; ctx.font = '9px system-ui'; ctx.fillText('widok z góry', x0+4, y0+h-3);
+}
+
+/* ====================== HUD ====================== */
+let lastHud = '';
+function setT(id, v){ const e = document.getElementById(id); if(e && e.textContent !== v) e.textContent = v; }
+function updateHud(){
+  if(!G || G.state === 'demo'){ $('#hud').style.visibility = 'hidden'; $('#ro').style.display = 'none'; return; }
+  $('#hud').style.visibility = 'visible'; $('#ro').style.display = '';
+  const s = calc(), L = G.L;
+  setT('sCyc', G.work ? G.cycleT.toFixed(1) : '0.0');
+  $('#sCyc').parentElement.className = 'chip' + (G.work && G.cycleT > L.takt ? ' bad' : '');
+  setT('sAvg', G.cycles.length ? s.avg.toFixed(1) + ' s' : '–');
+  const q = G.cars.filter(c => c.state === 'wait').length;
+  setT('sQ', q); $('#cQ').className = 'chip' + (q >= MAXQ-1 ? ' bad' : '');
+  setT('sQual', s.qual + '%'); $('#cQual').className = 'chip' + (s.qual < 75 ? ' bad' : '');
+  setT('tCar', 'Auto ' + Math.min(G.finished + (G.work ? 1 : 0), L.cars) + '/' + L.cars);
+  const fill = $('#taktFill'), txt = $('#taktTxt');
+  if(G.spawned < L.cars){ fill.style.width = (100*(1 - G.spawnT/L.takt)).toFixed(1) + '%'; txt.textContent = 'następne auto za ' + Math.ceil(G.spawnT) + ' s (takt ' + L.takt + ' s)'; }
+  else { fill.style.width = '100%'; txt.textContent = 'ostatnie auto na linii'; }
+  const T = G.fkc.T, c = G.work ? candidate() : null;
+  let ro = 'X ' + (T[0]*10).toFixed(0).padStart(5) + ' mm\nY ' + (T[1]*10).toFixed(0).padStart(5) + ' mm\nZ ' + (T[2]*10).toFixed(0).padStart(5) + ' mm';
+  if(c){ ro += '\nΔ ' + (c.dist*10).toFixed(0) + ' mm' + (c.dist <= L.tol ? ' ✓' : ''); if(L.orient) ro += '\nkąt ' + c.ang.toFixed(0) + '°' + (c.ang <= L.angTol ? ' ✓' : ' (≤' + L.angTol + ')'); }
+  setT('ro', ro);
+  if(L.mode === 'joint'){
+    for(let i = 0; i < 6; i++){
+      const v = (G.q[i]/D2R).toFixed(0) + '°';
+      setT('ja' + i, v);
+      const r = document.getElementById('jr' + i); if(r) r.classList.toggle('sel', G.sel === i);
+    }
+  }
+}
+
+/* ====================== PĘTLA ====================== */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  update(dt); drawScene(); updateHud();
+  requestAnimationFrame(frame);
+}
+menu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

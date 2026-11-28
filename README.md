@@ -24,3 +24,16 @@ Prosta strona do ćwiczenia pytań z wiedzy ogólnej. Bez serwera i logowania, c
 - Własne pytania: dopisz linijkę na końcu któregoś pliku `1z10/pytania_*.js` (po jednym na kategorię) w formacie `[C.G, 2, "Pytanie?", "Poprawna", "zła 1", "zła 2", "zła 3"]` (trudność 1–3).
 
 Po włączeniu GitHub Pages (Settings → Pages → branch → `/ (root)`) strona jest pod `…github.io/<repo>/1z10/`.
+
+---
+
+# Symulator robota przemysłowego (`robot/`) – wersja testowa
+
+Jeden plik `robot/index.html`, bez zależności, pod telefon (przyciski „przytrzymaj”) i klawiaturę.
+
+- Linia produkcyjna, karoserie jadą pod stanowisko, kamera zbliża się na robota 6-osiowego ze zgrzewarką punktową.
+- Statystyki: czas cyklu, średni cykl, kolejka aut, jakość zgrzein, pasek taktu (kiedy przyjedzie następne auto). Kolejka ≥ 3 aut = linia staje.
+- 5 poziomów: (1) X/Z, (2) pełne XYZ, (3) osie J1–J6 osobno, (4) dodatkowo kąt narzędzia prostopadle do blachy, (5) szybki takt i ciasna tolerancja.
+- Poziomy to tablica `LEVELS` na górze skryptu (liczba aut, takt, tolerancja, strefy punktów, tryb sterowania) – łatwo dodawać kolejne. Kolejne narzędzia (spawanie, klejenie, lakierowanie) można dopisać jako nowy typ „zadania” obok zgrzewania.
+- Kinematyka: prawdziwa FK 3D (6 osi) i analityczna IK dla trybu kartezjańskiego; rzut ukośny + mały widok z góry.
+- Postęp (gwiazdki, rekordy) zapisuje się w `localStorage`. Strona: `…github.io/<repo>/robot/`.
